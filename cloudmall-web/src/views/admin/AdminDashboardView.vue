@@ -40,7 +40,7 @@
       v-if="degraded"
       type="info"
       :closable="false"
-      title="部分图表数据暂不可用（依赖的 user/product 服务接口尚未就绪），已降级为占位数据"
+      title="部分图表数据暂不可用（统计服务或下游指标接口异常），已降级为占位数据"
       style="margin-top: 16px;"
     />
   </div>
@@ -49,7 +49,6 @@
 <script setup>
 import { onMounted, onUnmounted, ref, nextTick } from 'vue'
 import * as echarts from 'echarts'
-import request from '@/utils/request'
 import { adminStatsApi } from '@/api/operation'
 import { adminOrderApi } from '@/api/order'
 import { formatMoney } from '@/utils/format'
@@ -82,31 +81,25 @@ function safeDateLabel(date) {
 }
 
 async function loadDashboard() {
+  let data = {}
   try {
     const res = await adminStatsApi.dashboard()
-    const data = res.data || {}
-    cards.value = [
-      { label: '今日销售额', value: formatMoney(data.todaySalesAmount || 0), extra: `昨日：${formatMoney(data.yesterdaySalesAmount || 0)}` },
-      { label: '今日订单量', value: data.todayOrderCount ?? 0, extra: `昨日：${data.yesterdayOrderCount ?? 0}` },
-      { label: '今日新增用户', value: data.todayNewUserCount ?? 0, extra: `昨日：${data.yesterdayNewUserCount ?? 0}` },
-      { label: '今日支付订单', value: data.todayPaidOrderCount ?? 0, extra: `昨日：${data.yesterdayPaidOrderCount ?? 0}` }
-    ]
+    data = res.data || {}
   } catch (e) {
     degraded.value = true
   }
-}
+  const today = data.today || {}
+  cards.value = [
+    { label: '今日销售额', value: formatMoney(today.paidAmount || 0), extra: `订单 ${today.orderCount ?? 0} 笔` },
+    { label: '今日订单量', value: today.orderCount ?? 0, extra: `取消 ${today.canceledCount ?? 0} 笔` },
+    { label: '今日新增用户', value: today.newUserCount ?? 0, extra: '来自用户服务统计' },
+    { label: '今日取消订单', value: today.canceledCount ?? 0, extra: `统计日期 ${today.statDate || '-'}` }
+  ]
 
-async function loadSalesChart() {
-  let records = []
-  try {
-    const res = await adminStatsApi.recent(7)
-    records = res.data || []
-  } catch (e) {
-    degraded.value = true
-  }
-  const dates = records.map((item) => safeDateLabel(item.statDate))
-  const sales = records.map((item) => Number(item.salesAmount || 0))
-  const orders = records.map((item) => Number(item.orderCount || 0))
+  const recent = data.recent || []
+  const dates = recent.map((item) => safeDateLabel(item.statDate))
+  const sales = recent.map((item) => Number(item.paidAmount || 0))
+  const orders = recent.map((item) => Number(item.orderCount || 0))
 
   initChart(salesChartRef.value, {
     tooltip: { trigger: 'axis' },
@@ -140,9 +133,26 @@ async function loadSalesChart() {
       }
     ]
   })
-}
 
-async function loadStatusChart() {
+  const hotProducts = data.hotProducts || []
+  const names = hotProducts.map((item) => item.name || `商品#${item.id}`)
+  const values = hotProducts.map((item) => Number(item.sales || 0))
+  initChart(productChartRef.value, {
+    tooltip: { trigger: 'axis' },
+    grid: { left: 40, right: 20, top: 30, bottom: 70 },
+    xAxis: { type: 'category', data: names, axisLabel: { rotate: 30, fontSize: 11 } },
+    yAxis: { type: 'value', minInterval: 1 },
+    series: [
+      {
+        name: '销量',
+        type: 'bar',
+        barMaxWidth: 28,
+        data: values,
+        itemStyle: { color: '#e6a23c', borderRadius: [4, 4, 0, 0] }
+      }
+    ]
+  })
+
   let records = []
   try {
     const res = await adminOrderApi.statusDistribution()
@@ -166,40 +176,13 @@ async function loadStatusChart() {
   })
 }
 
-async function loadProductChart() {
-  let records = []
-  try {
-    const res = await request.get('/product/admin/products/stats')
-    records = res.data || []
-  } catch (e) {
-    degraded.value = true
-  }
-  const names = records.map((item) => item.productName || item.name || `商品#${item.productId}`)
-  const values = records.map((item) => Number(item.salesCount ?? item.count ?? 0))
-  initChart(productChartRef.value, {
-    tooltip: { trigger: 'axis' },
-    grid: { left: 40, right: 20, top: 30, bottom: 70 },
-    xAxis: { type: 'category', data: names, axisLabel: { rotate: 30, fontSize: 11 } },
-    yAxis: { type: 'value', minInterval: 1 },
-    series: [
-      {
-        name: '销量',
-        type: 'bar',
-        barMaxWidth: 28,
-        data: values,
-        itemStyle: { color: '#e6a23c', borderRadius: [4, 4, 0, 0] }
-      }
-    ]
-  })
-}
-
 function handleResize() {
   charts.forEach((chart) => chart.resize())
 }
 
 onMounted(async () => {
-  await Promise.all([loadDashboard(), loadSalesChart(), loadStatusChart(), loadProductChart()])
   await nextTick()
+  await loadDashboard()
   window.addEventListener('resize', handleResize)
 })
 
