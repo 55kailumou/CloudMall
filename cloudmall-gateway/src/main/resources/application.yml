@@ -43,13 +43,49 @@ spring:
           uri: lb://cloudmall-operation
           predicates:
             - Path=/api/operation/**
+        - id: cloudmall-user-doc
+          uri: lb://cloudmall-user
+          predicates:
+            - Path=/cloudmall-user/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+        - id: cloudmall-product-doc
+          uri: lb://cloudmall-product
+          predicates:
+            - Path=/cloudmall-product/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+        - id: cloudmall-order-doc
+          uri: lb://cloudmall-order
+          predicates:
+            - Path=/cloudmall-order/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+        - id: cloudmall-operation-doc
+          uri: lb://cloudmall-operation
+          predicates:
+            - Path=/cloudmall-operation/v3/api-docs/**
+          filters:
+            - StripPrefix=1
 
 knife4j:
   gateway:
     enabled: true
-    strategy: discover
-    discover:
-      enabled: true
-      version: openapi3
-      excluded-services:
-        - cloudmall-gateway
+    strategy: manual
+    routes:
+      - name: 用户与客服服务 (cloudmall-user)
+        service-name: cloudmall-user
+        url: /cloudmall-user/v3/api-docs
+        order: 1
+      - name: 商品与库存服务 (cloudmall-product)
+        service-name: cloudmall-product
+        url: /cloudmall-product/v3/api-docs
+        order: 2
+      - name: 购物车与订单服务 (cloudmall-order)
+        service-name: cloudmall-order
+        url: /cloudmall-order/v3/api-docs
+        order: 3
+      - name: 营销与统计服务 (cloudmall-operation)
+        service-name: cloudmall-operation
+        url: /cloudmall-operation/v3/api-docs
+        order: 4
