@@ -30,3 +30,6 @@ npm-debug.log*
 *.local
 deploy/mysql-data/
 deploy/nacos-logs/
+
+# Local infra downloads (nacos zip etc.)
+.infra/
