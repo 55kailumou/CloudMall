@@ -113,7 +113,7 @@ async function loadOrders() {
     const res = await adminOrderApi.page({
       pageNum: query.pageNum,
       pageSize: query.pageSize,
-      orderNo: query.orderNo || undefined,
+      keyword: query.orderNo || undefined,
       status: query.status
     })
     orders.value = res.data?.records || []

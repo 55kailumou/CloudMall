@@ -16,7 +16,8 @@ export const adminCouponApi = {
   create: (data) => request.post(ADMIN_COUPON_BASE, data),
   updateStatus: (couponId, status) =>
     request.put(`${ADMIN_COUPON_BASE}/${couponId}/status`, null, { params: { status } }),
-  records: (params) => request.get(`${ADMIN_COUPON_BASE}/records`, { params })
+  records: (couponId, params) =>
+    request.get(`${ADMIN_COUPON_BASE}/records`, { params: { couponId, ...(params || {}) } })
 }
 
 export const adminStatsApi = {
