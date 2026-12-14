@@ -1,18 +1,20 @@
 <template>
-  <router-view />
+  <div class="app-root">
+    <div class="glass-ambient-canvas" aria-hidden="true">
+      <span class="glass-ambient-orb glass-ambient-orb--ice" />
+      <span class="glass-ambient-orb glass-ambient-orb--mint" />
+      <span class="glass-ambient-orb glass-ambient-orb--indigo" />
+    </div>
+    <router-view />
+  </div>
 </template>
 
 <script setup>
 </script>
 
-<style>
-html,
-body,
-#app {
-  margin: 0;
-  padding: 0;
-  min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background-color: #f5f7fa;
+<style scoped>
+.app-root {
+  position: relative;
+  min-height: 100dvh;
 }
 </style>
