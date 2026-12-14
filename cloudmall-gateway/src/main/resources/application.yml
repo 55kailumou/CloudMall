@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cloudmall-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:localhost:8848}
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:*"
+              - "http://127.0.0.1:*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: cloudmall-user
+          uri: lb://cloudmall-user
+          predicates:
+            - Path=/api/user/**
+        - id: cloudmall-product
+          uri: lb://cloudmall-product
+          predicates:
+            - Path=/api/product/**
+        - id: cloudmall-order
+          uri: lb://cloudmall-order
+          predicates:
+            - Path=/api/order/**
+        - id: cloudmall-operation
+          uri: lb://cloudmall-operation
+          predicates:
+            - Path=/api/operation/**
+
+knife4j:
+  gateway:
+    enabled: true
+    strategy: discover
+    discover:
+      enabled: true
+      version: openapi3
+      excluded-services:
+        - cloudmall-gateway

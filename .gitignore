@@ -1,0 +1,32 @@
+# Maven / Java
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node / Frontend
+cloudmall-web/node_modules/
+cloudmall-web/dist/
+cloudmall-web/.vite/
+npm-debug.log*
+
+# Runtime / Local secrets
+*.local
+deploy/mysql-data/
+deploy/nacos-logs/
