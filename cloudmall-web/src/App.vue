@@ -1,18 +1,26 @@
 <template>
-  <router-view />
+  <div class="app-root">
+    <div class="glass-ambient-canvas" aria-hidden="true">
+      <div class="glass-aurora-layer">
+        <span class="glass-aurora-stream glass-aurora-stream--cyan" />
+        <span class="glass-aurora-stream glass-aurora-stream--indigo" />
+        <span class="glass-aurora-stream glass-aurora-stream--rose" />
+        <span class="glass-aurora-stream glass-aurora-stream--mint" />
+        <span class="glass-aurora-ribbon glass-aurora-ribbon--primary" />
+        <span class="glass-aurora-ribbon glass-aurora-ribbon--secondary" />
+      </div>
+      <span class="glass-ambient-grid" />
+    </div>
+    <router-view />
+  </div>
 </template>
 
 <script setup>
 </script>
 
-<style>
-html,
-body,
-#app {
-  margin: 0;
-  padding: 0;
-  min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background-color: #f5f7fa;
+<style scoped>
+.app-root {
+  position: relative;
+  min-height: 100dvh;
 }
 </style>
