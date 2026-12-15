@@ -1,13 +1,15 @@
 <template>
   <div class="glass-page-container profile-page">
-    <!-- OpenFeign 容错降级提示横幅 -->
+    <!-- OpenFeign 浅琥珀商务玻璃容错降级提示条 -->
     <div
       v-if="overview && overview.degraded === true"
       class="degraded-banner"
       role="status"
       aria-live="polite"
     >
-      <el-icon class="degraded-icon" aria-hidden="true"><WarningFilled /></el-icon>
+      <span class="glass-icon-box glass-icon-box--amber" aria-hidden="true">
+        <el-icon :size="20"><WarningFilled /></el-icon>
+      </span>
       <div class="degraded-copy">
         <strong class="degraded-title">跨服务容错降级提示</strong>
         <p class="degraded-desc">
@@ -22,69 +24,83 @@
     </section>
 
     <template v-else-if="overview">
-      <!-- 顶部个人资料玻璃卡 -->
-      <section class="glass-panel profile-hero" aria-labelledby="profile-heading">
-        <div class="profile-identity">
-          <div class="avatar-badge" aria-hidden="true">
-            {{ avatarInitial }}
-          </div>
-
-          <div class="identity-info">
-            <div class="name-row">
-              <h1 id="profile-heading" class="profile-nickname">
-                {{ profileUser.nickname || profileUser.username || 'CloudMall 用户' }}
-              </h1>
-              <span
-                class="role-badge"
-                :class="profileUser.role === 'ADMIN' ? 'is-admin' : 'is-user'"
-              >
-                {{ profileUser.role === 'ADMIN' ? '平台管理员' : '认证买家' }}
-              </span>
-              <span class="status-badge">
-                {{ profileUser.status === 1 ? '账号正常' : '已受限' }}
-              </span>
+      <!-- 顶部白瓷液态玻璃个人资料卡 -->
+      <LiquidGlass
+        tag="section"
+        aria-labelledby="profile-heading"
+        class="profile-hero-lg"
+        :corner-radius="24"
+        :displacement-scale="46"
+        :aberration-intensity="1.6"
+        :blur-amount="3"
+        :elasticity="0.08"
+        :hover-scale="1.008"
+      >
+        <div class="profile-hero-inner">
+          <div class="profile-identity">
+            <div class="avatar-badge" aria-hidden="true">
+              {{ avatarInitial }}
             </div>
 
-            <div class="meta-row">
-              <span class="meta-item">
-                <el-icon aria-hidden="true"><User /></el-icon>
-                <span>用户名：<strong>{{ profileUser.username || '-' }}</strong></span>
-              </span>
-
-              <span class="meta-item">
-                <el-icon aria-hidden="true"><Iphone /></el-icon>
-                <span>手机号：<strong>{{ profileUser.phone || '未绑定' }}</strong></span>
-                <span v-if="profileUser.phone" class="privacy-pill">
-                  <el-icon aria-hidden="true"><Lock /></el-icon>
-                  已隐私脱敏
+            <div class="identity-info">
+              <div class="name-row">
+                <h1 id="profile-heading" class="profile-nickname">
+                  {{ profileUser.nickname || profileUser.username || 'CloudMall 用户' }}
+                </h1>
+                <span
+                  class="role-badge"
+                  :class="profileUser.role === 'ADMIN' ? 'is-admin' : 'is-user'"
+                >
+                  {{ profileUser.role === 'ADMIN' ? '平台管理员' : '认证买家' }}
                 </span>
-              </span>
+                <span class="status-badge">
+                  <span class="status-dot" aria-hidden="true" />
+                  {{ profileUser.status === 1 ? '账号正常' : '已受限' }}
+                </span>
+              </div>
 
-              <span v-if="profileUser.createTime" class="meta-item">
-                <el-icon aria-hidden="true"><Calendar /></el-icon>
-                <span>注册时间：{{ formatTime(profileUser.createTime) }}</span>
-              </span>
+              <div class="meta-row">
+                <span class="meta-item">
+                  <el-icon aria-hidden="true"><User /></el-icon>
+                  <span>用户名：<strong>{{ profileUser.username || '-' }}</strong></span>
+                </span>
+
+                <span class="meta-item">
+                  <el-icon aria-hidden="true"><Iphone /></el-icon>
+                  <span>手机号：<strong class="meta-phone">{{ profileUser.phone || '未绑定' }}</strong></span>
+                  <span v-if="profileUser.phone" class="privacy-pill">
+                    <el-icon aria-hidden="true"><Lock /></el-icon>
+                    已隐私脱敏
+                  </span>
+                </span>
+
+                <span v-if="profileUser.createTime" class="meta-item">
+                  <el-icon aria-hidden="true"><Calendar /></el-icon>
+                  <span>注册时间：{{ formatTime(profileUser.createTime) }}</span>
+                </span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="profile-actions">
-          <el-button type="primary" size="large" @click="openEditDialog">
-            <el-icon aria-hidden="true"><Edit /></el-icon>
-            <span>编辑资料 / 修改密码</span>
-          </el-button>
-          <el-button
-            v-if="profileUser.role === 'ADMIN'"
-            size="large"
-            @click="$router.push('/admin/products')"
-          >
-            <el-icon aria-hidden="true"><Setting /></el-icon>
-            <span>进入管理后台</span>
-          </el-button>
+          <div class="profile-actions">
+            <el-button type="primary" size="large" class="glass-btn-primary" @click="openEditDialog">
+              <el-icon aria-hidden="true"><Edit /></el-icon>
+              <span>编辑资料 / 修改密码</span>
+            </el-button>
+            <el-button
+              v-if="profileUser.role === 'ADMIN'"
+              size="large"
+              class="glass-btn-secondary"
+              @click="$router.push('/admin/products')"
+            >
+              <el-icon aria-hidden="true"><Setting /></el-icon>
+              <span>进入管理后台</span>
+            </el-button>
+          </div>
         </div>
-      </section>
+      </LiquidGlass>
 
-      <!-- 跨服务概览玻璃统计网格 -->
+      <!-- 跨服务概览白瓷商务统计网格（6 张卡片，gap: 24px） -->
       <section class="overview-section" aria-labelledby="overview-heading">
         <div class="section-header">
           <div>
@@ -107,104 +123,116 @@
         <div class="stats-grid">
           <router-link to="/addresses" class="stat-link-wrap">
             <article class="glass-card stat-card is-interactive">
-              <div class="stat-top">
-                <span class="stat-icon-box tone-blue" aria-hidden="true">
-                  <el-icon><Location /></el-icon>
-                </span>
-                <span class="source-pill">用户服务</span>
-              </div>
-              <div class="stat-number">{{ overview.addressCount ?? 0 }}</div>
-              <div class="stat-bottom">
-                <span class="stat-name">收货地址</span>
-                <span class="stat-cta">管理地址 →</span>
+              <span class="glass-icon-box glass-icon-box--cyan stat-icon-left" aria-hidden="true">
+                <el-icon :size="20"><Location /></el-icon>
+              </span>
+              <div class="stat-content">
+                <div class="stat-top">
+                  <span class="stat-name">收货地址簿</span>
+                  <span class="source-pill">用户服务</span>
+                </div>
+                <div class="stat-number">{{ overview.addressCount ?? 0 }}</div>
+                <div class="stat-bottom">
+                  <span class="stat-cta">管理地址 →</span>
+                </div>
               </div>
             </article>
           </router-link>
 
           <router-link to="/tickets" class="stat-link-wrap">
             <article class="glass-card stat-card is-interactive">
-              <div class="stat-top">
-                <span class="stat-icon-box tone-cyan" aria-hidden="true">
-                  <el-icon><Service /></el-icon>
-                </span>
-                <span class="source-pill">客服工单</span>
-              </div>
-              <div class="stat-number">{{ overview.openTicketCount ?? 0 }}</div>
-              <div class="stat-bottom">
-                <span class="stat-name">进行中工单</span>
-                <span class="stat-cta">查看工单 →</span>
+              <span class="glass-icon-box glass-icon-box--indigo stat-icon-left" aria-hidden="true">
+                <el-icon :size="20"><Service /></el-icon>
+              </span>
+              <div class="stat-content">
+                <div class="stat-top">
+                  <span class="stat-name">进行中工单</span>
+                  <span class="source-pill">客服工单</span>
+                </div>
+                <div class="stat-number">{{ overview.openTicketCount ?? 0 }}</div>
+                <div class="stat-bottom">
+                  <span class="stat-cta">查看工单 →</span>
+                </div>
               </div>
             </article>
           </router-link>
 
           <article class="glass-card stat-card">
-            <div class="stat-top">
-              <span class="stat-icon-box tone-amber" aria-hidden="true">
-                <el-icon><Wallet /></el-icon>
-              </span>
-              <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
-                {{ overview.degraded ? '订单服务 · 降级' : '订单服务' }}
-              </span>
-            </div>
-            <div class="stat-number">{{ overview.unpaidOrderCount ?? 0 }}</div>
-            <div class="stat-bottom">
-              <span class="stat-name">待支付订单</span>
-              <span class="stat-hint">Feign 跨服务聚合</span>
-            </div>
-          </article>
-
-          <article class="glass-card stat-card">
-            <div class="stat-top">
-              <span class="stat-icon-box tone-indigo" aria-hidden="true">
-                <el-icon><Box /></el-icon>
-              </span>
-              <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
-                {{ overview.degraded ? '订单服务 · 降级' : '订单服务' }}
-              </span>
-            </div>
-            <div class="stat-number">{{ overview.toReceiveOrderCount ?? 0 }}</div>
-            <div class="stat-bottom">
-              <span class="stat-name">待收货订单</span>
-              <span class="stat-hint">Feign 跨服务聚合</span>
+            <span class="glass-icon-box glass-icon-box--amber stat-icon-left" aria-hidden="true">
+              <el-icon :size="20"><Wallet /></el-icon>
+            </span>
+            <div class="stat-content">
+              <div class="stat-top">
+                <span class="stat-name">待支付订单</span>
+                <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
+                  {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
+                </span>
+              </div>
+              <div class="stat-number">{{ overview.unpaidOrderCount ?? 0 }}</div>
+              <div class="stat-bottom">
+                <span class="stat-hint">Feign 跨服务聚合</span>
+              </div>
             </div>
           </article>
 
           <article class="glass-card stat-card">
-            <div class="stat-top">
-              <span class="stat-icon-box tone-emerald" aria-hidden="true">
-                <el-icon><Document /></el-icon>
-              </span>
-              <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
-                {{ overview.degraded ? '订单服务 · 降级' : '订单服务' }}
-              </span>
-            </div>
-            <div class="stat-number">{{ overview.totalOrderCount ?? 0 }}</div>
-            <div class="stat-bottom">
-              <span class="stat-name">累计订单</span>
-              <span class="stat-hint">历史交易汇总</span>
+            <span class="glass-icon-box glass-icon-box--cyan stat-icon-left" aria-hidden="true">
+              <el-icon :size="20"><Box /></el-icon>
+            </span>
+            <div class="stat-content">
+              <div class="stat-top">
+                <span class="stat-name">待收货订单</span>
+                <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
+                  {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
+                </span>
+              </div>
+              <div class="stat-number">{{ overview.toReceiveOrderCount ?? 0 }}</div>
+              <div class="stat-bottom">
+                <span class="stat-hint">Feign 跨服务聚合</span>
+              </div>
             </div>
           </article>
 
           <article class="glass-card stat-card">
-            <div class="stat-top">
-              <span class="stat-icon-box tone-rose" aria-hidden="true">
-                <el-icon><Ticket /></el-icon>
-              </span>
-              <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
-                {{ overview.degraded ? '营销服务 · 降级' : '营销服务' }}
-              </span>
+            <span class="glass-icon-box glass-icon-box--emerald stat-icon-left" aria-hidden="true">
+              <el-icon :size="20"><Document /></el-icon>
+            </span>
+            <div class="stat-content">
+              <div class="stat-top">
+                <span class="stat-name">累计订单</span>
+                <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
+                  {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
+                </span>
+              </div>
+              <div class="stat-number">{{ overview.totalOrderCount ?? 0 }}</div>
+              <div class="stat-bottom">
+                <span class="stat-hint">历史交易汇总</span>
+              </div>
             </div>
-            <div class="stat-number">{{ overview.availableCouponCount ?? 0 }}</div>
-            <div class="stat-bottom">
-              <span class="stat-name">可用优惠券</span>
-              <span class="stat-hint">营销活动资产</span>
+          </article>
+
+          <article class="glass-card stat-card">
+            <span class="glass-icon-box glass-icon-box--neutral stat-icon-left" aria-hidden="true">
+              <el-icon :size="20"><Ticket /></el-icon>
+            </span>
+            <div class="stat-content">
+              <div class="stat-top">
+                <span class="stat-name">可用优惠券</span>
+                <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
+                  {{ overview.degraded ? '营销 · 降级' : '营销服务' }}
+                </span>
+              </div>
+              <div class="stat-number">{{ overview.availableCouponCount ?? 0 }}</div>
+              <div class="stat-bottom">
+                <span class="stat-hint">营销活动资产</span>
+              </div>
             </div>
           </article>
         </div>
       </section>
     </template>
 
-    <!-- 编辑资料 / 修改密码玻璃弹窗 -->
+    <!-- 编辑资料 / 修改密码白瓷玻璃弹窗 -->
     <el-dialog
       v-model="editDialogVisible"
       title="编辑个人资料与登录密码"
@@ -304,6 +332,7 @@ import {
   Wallet,
   WarningFilled
 } from '@element-plus/icons-vue'
+import LiquidGlass from '@/components/LiquidGlass.vue'
 import { getProfileOverview, updateProfile } from '@/api/user'
 import { useUserStore } from '@/stores/user'
 
@@ -459,47 +488,42 @@ onMounted(() => {
 .profile-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 28px;
 }
 
+/* ==================== 浅琥珀商务玻璃容错降级提示条 ==================== */
 .degraded-banner {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px 20px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
   border-radius: 18px;
-  background: rgba(254, 243, 199, 0.76);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  box-shadow: 0 10px 28px rgba(217, 119, 6, 0.12);
-  color: #92400e;
-}
-
-.degraded-icon {
-  font-size: 1.5rem;
-  color: #d97706;
-  margin-block-start: 2px;
-  flex-shrink: 0;
+  background: rgba(245, 158, 11, 0.08);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 6px 20px -6px rgba(180, 83, 9, 0.08);
+  color: #92400E;
 }
 
 .degraded-copy {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .degraded-title {
   font-size: 0.9375rem;
   font-weight: 700;
-  color: #78350f;
+  color: #92400E;
 }
 
 .degraded-desc {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: #92400e;
+  color: #92400E;
+  opacity: 0.9;
 }
 
 .profile-skeleton {
@@ -507,36 +531,43 @@ onMounted(() => {
   border-radius: 24px;
 }
 
-.profile-hero {
-  padding: 28px;
-  border-radius: 24px;
+/* ==================== 顶部白瓷液态玻璃个人资料卡 ==================== */
+.profile-hero-lg {
+  display: block;
+  inline-size: 100%;
+}
+
+.profile-hero-inner {
+  padding: 30px 32px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
 }
 
 .profile-identity {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   min-inline-size: 0;
 }
 
 .avatar-badge {
   inline-size: 72px;
   block-size: 72px;
-  border-radius: 22px;
-  background: var(--glass-accent-gradient, linear-gradient(135deg, #2563eb 0%, #06b6d4 100%));
-  color: #ffffff;
+  border-radius: 20px;
+  background: var(--glass-accent-gradient, linear-gradient(180deg, #1F2937 0%, #111827 100%));
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  color: #FFFFFF;
+  text-shadow: var(--glass-text-halo-dark);
   font-size: 1.875rem;
   font-weight: 800;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 12px 26px -8px rgba(15, 23, 42, 0.28);
 }
 
 .identity-info {
@@ -556,34 +587,49 @@ onMounted(() => {
 .profile-nickname {
   margin: 0;
   font-size: 1.625rem;
-  font-weight: 800;
-  color: var(--glass-text-primary, #0f172a);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .role-badge {
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .role-badge.is-user {
-  background: rgba(37, 99, 235, 0.14);
-  color: #1d4ed8;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: #374151;
 }
 
 .role-badge.is-admin {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(6, 182, 212, 0.24));
-  color: #0e7490;
+  background: #111827;
+  border: 1px solid #111827;
+  color: #FFFFFF;
+  text-shadow: var(--glass-text-halo-dark);
 }
 
 .status-badge {
-  padding: 4px 10px;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: rgba(16, 185, 129, 0.14);
+  background: rgba(4, 120, 87, 0.08);
+  border: 1px solid rgba(4, 120, 87, 0.20);
   color: #047857;
+}
+
+.status-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 9999px;
+  background: #059669;
 }
 
 .meta-row {
@@ -592,7 +638,7 @@ onMounted(() => {
   gap: 12px 22px;
   align-items: center;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .meta-item {
@@ -602,31 +648,37 @@ onMounted(() => {
 }
 
 .meta-item strong {
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
+}
+
+.meta-phone {
+  font-variant-numeric: tabular-nums;
 }
 
 .privacy-pill {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 8px;
-  border-radius: 999px;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: rgba(16, 185, 129, 0.12);
+  background: rgba(4, 120, 87, 0.08);
+  border: 1px solid rgba(4, 120, 87, 0.20);
   color: #047857;
 }
 
 .profile-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
+/* ==================== 跨服务聚合概览网格 ==================== */
 .overview-section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .section-header {
@@ -634,50 +686,44 @@ onMounted(() => {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 12px;
+  gap: 14px;
 }
 
 .section-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--glass-text-primary, #0f172a);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .section-subtitle {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .refresh-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
-  background: var(--glass-bg, rgba(255, 255, 255, 0.68));
-  color: var(--glass-text-primary, #0f172a);
+  padding: 8px 18px;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.refresh-btn:hover {
-  color: var(--glass-accent, #2563eb);
-}
-
 .refresh-btn:focus-visible,
 .stat-link-wrap:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+  outline: 2px solid var(--glass-accent, #111827);
   outline-offset: 2px;
-  border-radius: 20px;
+  border-radius: 16px;
 }
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 24px;
 }
 
 .stat-link-wrap {
@@ -687,18 +733,34 @@ onMounted(() => {
 }
 
 .stat-card {
-  padding: 20px 22px;
-  border-radius: 20px;
+  padding: 22px;
+  border-radius: 16px;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: flex-start;
+  gap: 18px;
   block-size: 100%;
   box-sizing: border-box;
 }
 
 .stat-card.is-interactive {
   cursor: pointer;
-  border-color: rgba(37, 99, 235, 0.25);
+  border-color: rgba(15, 23, 42, 0.11);
+}
+
+.stat-card.is-interactive:hover {
+  border-color: rgba(15, 23, 42, 0.24);
+}
+
+.stat-icon-left {
+  margin-block-start: 2px;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-inline-size: 0;
 }
 
 .stat-top {
@@ -708,67 +770,36 @@ onMounted(() => {
   gap: 8px;
 }
 
-.stat-icon-box {
-  inline-size: 42px;
-  block-size: 42px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  font-size: 1.25rem;
-}
-
-.tone-blue {
-  background: rgba(37, 99, 235, 0.14);
-  color: #2563eb;
-}
-
-.tone-cyan {
-  background: rgba(6, 182, 212, 0.16);
-  color: #0891b2;
-}
-
-.tone-amber {
-  background: rgba(245, 158, 11, 0.16);
-  color: #d97706;
-}
-
-.tone-indigo {
-  background: rgba(99, 102, 241, 0.16);
-  color: #4f46e5;
-}
-
-.tone-emerald {
-  background: rgba(16, 185, 129, 0.16);
-  color: #059669;
-}
-
-.tone-rose {
-  background: rgba(225, 29, 72, 0.14);
-  color: #e11d48;
+.stat-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--glass-text-primary, #111827);
 }
 
 .source-pill {
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--glass-text-secondary, #475569);
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: var(--glass-text-secondary, #4B5563);
+  background: rgba(15, 23, 42, 0.045);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  white-space: nowrap;
 }
 
 .source-pill.is-degraded {
-  color: #b45309;
-  background: rgba(254, 243, 199, 0.82);
-  border-color: rgba(245, 158, 11, 0.35);
+  color: #92400E;
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(180, 83, 9, 0.22);
 }
 
 .stat-number {
   font-size: 2.125rem;
   font-weight: 800;
   line-height: 1.1;
-  color: var(--glass-text-primary, #0f172a);
-  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-text-primary, #111827);
+  letter-spacing: -0.025em;
 }
 
 .stat-bottom {
@@ -778,26 +809,24 @@ onMounted(() => {
   gap: 8px;
 }
 
-.stat-name {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
-}
-
 .stat-cta {
   font-size: 0.8125rem;
   font-weight: 700;
-  color: var(--glass-accent, #2563eb);
+  color: var(--glass-text-primary, #111827);
 }
 
 .stat-hint {
   font-size: 0.75rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-muted, #6B7280);
 }
 
 @media (max-width: 640px) {
-  .profile-hero {
-    padding: 20px 18px;
+  .profile-hero-inner {
+    padding: 22px 18px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

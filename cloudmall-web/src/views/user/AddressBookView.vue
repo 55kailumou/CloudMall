@@ -1,14 +1,20 @@
 <template>
   <div class="glass-page-container address-page">
-    <!-- 顶部玻璃标题条 -->
+    <!-- 白瓷商务顶栏 -->
     <header class="glass-panel page-header">
-      <div>
-        <h1 class="page-title">收货地址簿</h1>
-        <p class="page-subtitle">
-          共保存 <strong>{{ addresses.length }}</strong> 条收货地址 · 列表手机号已自动隐私脱敏展示
-        </p>
+      <div class="header-title-group">
+        <span class="glass-icon-box glass-icon-box--cyan" aria-hidden="true">
+          <el-icon :size="20"><Location /></el-icon>
+        </span>
+        <div>
+          <h1 class="page-title">收货地址簿</h1>
+          <p class="page-subtitle">
+            共保存 <strong>{{ addresses.length }}</strong> 条收货地址 · 列表手机号已自动隐私脱敏展示
+          </p>
+        </div>
       </div>
-      <el-button type="primary" size="large" @click="openCreateDialog">
+
+      <el-button type="primary" size="large" class="glass-btn-primary" @click="openCreateDialog">
         <el-icon aria-hidden="true"><Plus /></el-icon>
         <span>新增收货地址</span>
       </el-button>
@@ -28,7 +34,7 @@
       </el-empty>
     </section>
 
-    <!-- 地址玻璃卡片网格 -->
+    <!-- 白瓷地址卡片网格（gap: 24px） -->
     <section v-else class="address-grid" aria-label="收货地址列表">
       <article
         v-for="addr in addresses"
@@ -94,7 +100,7 @@
       </article>
     </section>
 
-    <!-- 新增 / 编辑地址玻璃弹窗 -->
+    <!-- 新增 / 编辑地址白瓷玻璃弹窗 -->
     <el-dialog
       v-model="dialogVisible"
       :title="editingId ? '编辑收货地址' : '新增收货地址'"
@@ -331,15 +337,21 @@ onMounted(() => {
 .address-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 28px;
 }
 
 .page-header {
-  padding: 22px 26px;
-  border-radius: 22px;
+  padding: 24px 28px;
+  border-radius: 24px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-title-group {
+  display: flex;
   align-items: center;
   gap: 16px;
 }
@@ -347,50 +359,61 @@ onMounted(() => {
 .page-title {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--glass-text-primary, #0f172a);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .page-subtitle {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
+}
+
+.page-subtitle strong {
+  color: var(--glass-text-primary, #111827);
+  font-variant-numeric: tabular-nums;
 }
 
 .address-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 18px;
+  gap: 24px;
 }
 
 .skeleton-card {
-  padding: 22px;
-  border-radius: 20px;
+  padding: 24px;
+  border-radius: 16px;
 }
 
 .empty-panel {
-  padding: 48px 24px;
-  border-radius: 22px;
+  padding: 52px 24px;
+  border-radius: 24px;
 }
 
 .address-card {
-  padding: 22px;
-  border-radius: 20px;
+  padding: 24px;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
+  gap: 16px;
 }
 
 .address-card.is-default {
-  border: 1.5px solid rgba(37, 99, 235, 0.55);
-  background: linear-gradient(
-    145deg,
-    rgba(239, 246, 255, 0.86) 0%,
-    rgba(255, 255, 255, 0.74) 60%,
-    rgba(236, 254, 255, 0.8) 100%
-  );
-  box-shadow: 0 14px 32px rgba(37, 99, 235, 0.14);
+  border: 1.5px solid rgba(17, 24, 39, 0.78);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 1.5px 0 #FFFFFF,
+    0 12px 30px -8px rgba(15, 23, 42, 0.12),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.address-card.is-default:hover {
+  border-color: #111827;
+  box-shadow:
+    inset 0 1.5px 0 #FFFFFF,
+    0 18px 40px -10px rgba(15, 23, 42, 0.16),
+    0 4px 10px rgba(15, 23, 42, 0.06);
 }
 
 .card-head {
@@ -412,13 +435,14 @@ onMounted(() => {
   margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
+  letter-spacing: -0.02em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .receiver-phone {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
   font-variant-numeric: tabular-nums;
 }
 
@@ -426,20 +450,20 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 11px;
-  border-radius: 999px;
+  padding: 4px 12px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #ffffff;
-  background: var(--glass-accent-gradient, linear-gradient(135deg, #2563eb 0%, #06b6d4 100%));
-  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+  color: #FFFFFF;
+  background: #111827;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.30);
   flex-shrink: 0;
 }
 
 .card-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: 1;
 }
 
@@ -449,14 +473,18 @@ onMounted(() => {
   gap: 6px;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--glass-accent, #2563eb);
+  color: var(--glass-text-primary, #111827);
+}
+
+.region-line :deep(.el-icon) {
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .detail-line {
   margin: 0;
   font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--glass-text-secondary, #475569);
+  line-height: 1.6;
+  color: var(--glass-text-secondary, #4B5563);
   word-break: break-word;
 }
 
@@ -465,14 +493,14 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding-block-start: 12px;
-  border-block-start: 1px solid rgba(148, 163, 184, 0.22);
+  padding-block-start: 14px;
+  border-block-start: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .default-hint {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--glass-accent, #2563eb);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .right-actions {
@@ -487,7 +515,7 @@ onMounted(() => {
   }
 
   .page-header {
-    padding: 18px;
+    padding: 20px 18px;
   }
 }
 </style>

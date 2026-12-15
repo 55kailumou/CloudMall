@@ -1,15 +1,20 @@
 <template>
   <section class="admin-page" aria-labelledby="admin-tickets-heading">
     <!-- 顶部玻璃标题栏 -->
-    <header class="glass-header-bar page-header">
-      <div class="header-main">
-        <div class="header-title-row">
-          <h1 id="admin-tickets-heading" class="page-title">客服工单处理</h1>
-          <span class="glass-pill count-pill">共 {{ total }} 条工单</span>
+    <header class="glass-panel page-header">
+      <div class="header-leading">
+        <div class="glass-icon-box page-icon-box page-icon-box--tickets" aria-hidden="true">
+          <el-icon :size="20"><Service /></el-icon>
         </div>
-        <p class="page-subtitle">
-          遵循严格状态机流转（待处理 → 处理中 → 已解决 → 已关闭），支持受理、回复与归档操作
-        </p>
+        <div class="header-main">
+          <div class="header-title-row">
+            <h1 id="admin-tickets-heading" class="page-title">客服工单处理</h1>
+            <span class="glass-pill count-pill">共 {{ total }} 条工单</span>
+          </div>
+          <p class="page-subtitle">
+            遵循严格状态机流转（待处理 → 处理中 → 已解决 → 已关闭），支持受理、回复与归档操作
+          </p>
+        </div>
       </div>
       <div class="header-actions">
         <el-button :icon="Refresh" :loading="loading" @click="fetchTickets">
@@ -86,25 +91,25 @@
           style="width: 100%"
           empty-text="暂无符合条件的客服工单"
         >
-          <el-table-column prop="ticketNo" label="工单号" width="142" show-overflow-tooltip>
+          <el-table-column prop="ticketNo" label="工单号" width="122" class-name="ticket-no-col" show-overflow-tooltip>
             <template #default="{ row }">
               <span class="mono-num ticket-no">{{ row.ticketNo }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column prop="username" label="提交人" width="78" show-overflow-tooltip>
+          <el-table-column prop="username" label="提交人" width="68" show-overflow-tooltip>
             <template #default="{ row }">
               <span class="text-primary">{{ row.username || `用户 #${row.userId}` }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column prop="orderNo" label="关联订单号" width="124" show-overflow-tooltip>
+          <el-table-column prop="orderNo" label="关联订单号" width="144" class-name="order-col" show-overflow-tooltip>
             <template #default="{ row }">
-              <span class="mono-num text-secondary">{{ row.orderNo || '-' }}</span>
+              <span class="mono-num order-no-text">{{ row.orderNo || '-' }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column prop="type" label="类型" width="76" align="center">
+          <el-table-column prop="type" label="类型" width="92" align="center" class-name="type-col">
             <template #default="{ row }">
               <span class="type-pill" :class="getTypeClass(row.type)">
                 {{ row.type || '其他' }}
@@ -112,7 +117,7 @@
             </template>
           </el-table-column>
 
-          <el-table-column prop="title" label="标题" min-width="138" show-overflow-tooltip>
+          <el-table-column prop="title" label="标题" min-width="144" show-overflow-tooltip>
             <template #default="{ row }">
               <span class="ticket-title">{{ row.title }}</span>
             </template>
@@ -122,10 +127,11 @@
             <template #default="{ row }">
               <el-tag
                 :type="getStatusTagType(row.status)"
-                effect="light"
+                effect="plain"
                 round
                 size="small"
                 class="status-tag"
+                :class="`status-tag--${Number(row.status)}`"
               >
                 <el-icon class="tag-icon" aria-hidden="true">
                   <Clock v-if="row.status === 0" />
@@ -138,7 +144,7 @@
             </template>
           </el-table-column>
 
-          <el-table-column prop="handlerNickname" label="处理人" width="78" show-overflow-tooltip>
+          <el-table-column prop="handlerNickname" label="处理人" width="98" show-overflow-tooltip>
             <template #default="{ row }">
               <span :class="row.handlerNickname ? 'text-primary' : 'text-muted'">
                 {{ row.handlerNickname || '待分配' }}
@@ -146,13 +152,19 @@
             </template>
           </el-table-column>
 
-          <el-table-column prop="createTime" label="创建时间" width="138">
+          <el-table-column prop="createTime" label="创建时间" width="134" class-name="time-col">
             <template #default="{ row }">
               <span class="mono-num time-cell">{{ formatDateTime(row.createTime) }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column label="状态机操作" width="166" align="center" fixed="right">
+          <el-table-column
+            label="状态机操作"
+            width="184"
+            align="center"
+            fixed="right"
+            class-name="actions-col"
+          >
             <template #default="{ row }">
               <div class="row-actions">
                 <!-- 严格状态机：0待处理 -> 受理 -->
@@ -294,7 +306,13 @@
               <span class="type-pill" :class="getTypeClass(currentTicket.type)">
                 {{ currentTicket.type }}
               </span>
-              <el-tag :type="getStatusTagType(currentTicket.status)" effect="light" round>
+              <el-tag
+                :type="getStatusTagType(currentTicket.status)"
+                effect="plain"
+                round
+                class="status-tag"
+                :class="`status-tag--${Number(currentTicket.status)}`"
+              >
                 {{ currentTicket.statusDesc || getStatusFallbackDesc(currentTicket.status) }}
               </el-tag>
             </div>
@@ -412,6 +430,7 @@ import {
   Lock,
   Refresh,
   Search as SearchIcon,
+  Service,
   View
 } from '@element-plus/icons-vue'
 import {
@@ -665,7 +684,7 @@ onMounted(() => {
 .admin-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .page-header {
@@ -673,15 +692,23 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px;
-  padding: 18px 22px;
-  border-radius: 18px;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 24px;
+}
+
+.header-leading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
 }
 
 .header-main {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .header-title-row {
@@ -691,32 +718,47 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
+.glass-icon-box.page-icon-box {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.glass-icon-box.page-icon-box--tickets {
+  color: #B45309;
+}
+
 .page-title {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
-  letter-spacing: -0.01em;
+  color: var(--glass-text-primary, #111827);
+  letter-spacing: -0.025em;
 }
 
 .page-subtitle {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
-.count-pill {
+.glass-pill.count-pill {
   min-block-size: auto;
   padding: 4px 12px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--glass-accent, #2563eb);
+  color: #374151;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   pointer-events: none;
 }
 
 .filter-panel {
-  padding: 18px 22px 6px;
-  border-radius: 18px;
+  padding: 20px 24px 8px;
+  border-radius: 24px;
 }
 
 .filter-grid {
@@ -751,17 +793,17 @@ onMounted(() => {
 }
 
 .table-panel {
-  padding: 16px 20px 18px;
-  border-radius: 20px;
+  padding: 18px 22px 20px;
+  border-radius: 24px;
 }
 
 .table-scroll {
   overflow-x: auto;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .table-scroll:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+  outline: 2px solid var(--glass-accent-blue, #1D4ED8);
   outline-offset: 2px;
 }
 
@@ -772,31 +814,37 @@ onMounted(() => {
 .ticket-no {
   font-weight: 600;
   font-size: 0.8rem;
-  color: #1d4ed8;
+  color: #1D4ED8;
 }
 
 .time-cell {
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
   font-size: 0.78rem;
   white-space: nowrap;
 }
 
 .ticket-title {
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
 }
 
 .text-primary {
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
 }
 
 .text-secondary {
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
   font-size: 0.85rem;
 }
 
+.order-no-text {
+  color: var(--glass-text-secondary, #4B5563);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
 .text-muted {
-  color: #94a3b8;
+  color: var(--glass-text-muted, #6B7280);
   font-size: 0.85rem;
 }
 
@@ -804,8 +852,8 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 2px 9px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
   border: 1px solid transparent;
@@ -813,27 +861,64 @@ onMounted(() => {
 }
 
 .type-pill--consult {
-  background: rgba(37, 99, 235, 0.1);
-  border-color: rgba(37, 99, 235, 0.22);
-  color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.07);
+  border-color: rgba(29, 78, 216, 0.18);
+  color: #1D4ED8;
 }
 
 .type-pill--return {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.28);
-  color: #b45309;
+  background: rgba(180, 83, 9, 0.08);
+  border-color: rgba(180, 83, 9, 0.20);
+  color: #B45309;
 }
 
 .type-pill--complaint {
-  background: rgba(225, 29, 72, 0.1);
-  border-color: rgba(225, 29, 72, 0.24);
-  color: #be123c;
+  background: rgba(185, 28, 28, 0.07);
+  border-color: rgba(185, 28, 28, 0.18);
+  color: #B91C1C;
 }
 
 .status-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  font-weight: 600;
+}
+
+.el-tag.status-tag--0 {
+  --el-tag-bg-color: rgba(180, 83, 9, 0.08);
+  --el-tag-border-color: rgba(180, 83, 9, 0.20);
+  --el-tag-text-color: #B45309;
+  background: rgba(180, 83, 9, 0.08);
+  border-color: rgba(180, 83, 9, 0.20);
+  color: #B45309;
+}
+
+.el-tag.status-tag--1 {
+  --el-tag-bg-color: rgba(29, 78, 216, 0.07);
+  --el-tag-border-color: rgba(29, 78, 216, 0.18);
+  --el-tag-text-color: #1D4ED8;
+  background: rgba(29, 78, 216, 0.07);
+  border-color: rgba(29, 78, 216, 0.18);
+  color: #1D4ED8;
+}
+
+.el-tag.status-tag--2 {
+  --el-tag-bg-color: rgba(4, 120, 87, 0.08);
+  --el-tag-border-color: rgba(4, 120, 87, 0.20);
+  --el-tag-text-color: #047857;
+  background: rgba(4, 120, 87, 0.08);
+  border-color: rgba(4, 120, 87, 0.20);
+  color: #047857;
+}
+
+.el-tag.status-tag--3 {
+  --el-tag-bg-color: rgba(15, 23, 42, 0.05);
+  --el-tag-border-color: rgba(15, 23, 42, 0.12);
+  --el-tag-text-color: #4B5563;
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #4B5563;
 }
 
 .tag-icon {
@@ -844,11 +929,33 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
 .row-actions :deep(.el-button) {
   padding: 5px 8px;
+  margin-left: 0;
+}
+
+.table-scroll :deep(.ticket-no-col .cell),
+.table-scroll :deep(.order-col .cell) {
+  padding-inline: 8px;
+}
+
+.table-scroll :deep(.type-col .cell) {
+  padding-inline: 6px;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.table-scroll :deep(.time-col .cell) {
+  padding-inline: 6px;
+}
+
+.table-scroll :deep(.actions-col .cell) {
+  padding-inline: 8px;
+  overflow: visible;
 }
 
 .table-footer {
@@ -857,27 +964,37 @@ onMounted(() => {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .footer-summary {
   font-size: 0.8125rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 /* 回复弹窗 */
-.resolve-summary {
-  padding: 14px 16px;
-  border-radius: 14px;
-  margin-bottom: 16px;
+.glass-card.resolve-summary {
+  padding: 16px 18px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  background: rgba(248, 250, 252, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 8px rgba(15, 23, 42, 0.03);
 }
 
-.resolve-summary:hover,
-.detail-hero:hover,
-.detail-section:hover {
+.glass-card.resolve-summary:hover,
+.glass-card.detail-hero:hover,
+.glass-card.detail-section:hover {
   transform: none;
+  background: rgba(248, 250, 252, 0.92);
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 8px rgba(15, 23, 42, 0.03);
 }
 
 .resolve-summary-top {
@@ -892,14 +1009,14 @@ onMounted(() => {
   margin: 0 0 6px;
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
+  color: #111827;
 }
 
 .resolve-content {
   margin: 0;
   font-size: 0.84rem;
   line-height: 1.55;
-  color: var(--glass-text-secondary, #475569);
+  color: #4B5563;
   white-space: pre-wrap;
   max-height: 120px;
   overflow-y: auto;
@@ -915,13 +1032,18 @@ onMounted(() => {
 .drawer-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-bottom: 12px;
+  gap: 18px;
+  padding-bottom: 14px;
 }
 
-.detail-hero {
-  padding: 16px 18px;
+.glass-card.detail-hero {
+  padding: 18px 20px;
   border-radius: 16px;
+  background: rgba(248, 250, 252, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 8px rgba(15, 23, 42, 0.03);
 }
 
 .detail-hero-top {
@@ -936,7 +1058,7 @@ onMounted(() => {
 .detail-ticket-no {
   font-weight: 700;
   font-size: 0.88rem;
-  color: #1d4ed8;
+  color: #1D4ED8;
 }
 
 .detail-badges {
@@ -947,33 +1069,94 @@ onMounted(() => {
 
 .detail-title {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
-  line-height: 1.4;
+  color: #111827;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
 }
 
-.detail-section {
-  padding: 16px 18px;
+.glass-card.detail-section {
+  padding: 18px 20px;
   border-radius: 16px;
+  background: rgba(248, 250, 252, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 8px rgba(15, 23, 42, 0.03);
 }
 
 .section-heading {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-size: 0.88rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
+  color: #111827;
+  letter-spacing: -0.01em;
 }
 
 .ticket-steps {
-  padding: 4px 0;
+  padding: 6px 0 2px;
+}
+
+.ticket-steps :deep(.el-step__line) {
+  background-color: rgba(15, 23, 42, 0.12);
+}
+
+.ticket-steps :deep(.el-step__icon) {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.22);
+  color: #6B7280;
+}
+
+.ticket-steps :deep(.el-step__head.is-process .el-step__icon) {
+  background: #111827;
+  border-color: #111827;
+  color: #FFFFFF;
+}
+
+.ticket-steps :deep(.el-step__head.is-success .el-step__icon) {
+  background: rgba(4, 120, 87, 0.08);
+  border-color: #047857;
+  color: #047857;
+}
+
+.ticket-steps :deep(.el-step__head.is-success .el-step__line) {
+  background-color: #047857;
+}
+
+.ticket-steps :deep(.el-step__title) {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #6B7280;
+}
+
+.ticket-steps :deep(.el-step__title.is-process) {
+  color: #111827;
+  font-weight: 700;
+}
+
+.ticket-steps :deep(.el-step__title.is-success) {
+  color: #047857;
+}
+
+.ticket-steps :deep(.el-step__description) {
+  font-size: 0.74rem;
+  color: #9CA3AF;
+}
+
+.ticket-steps :deep(.el-step__description.is-process) {
+  color: #4B5563;
+}
+
+.ticket-steps :deep(.el-step__description.is-success) {
+  color: #047857;
 }
 
 .meta-grid {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
+  gap: 14px 18px;
 }
 
 .meta-item {
@@ -984,23 +1167,23 @@ onMounted(() => {
 
 .meta-item dt {
   font-size: 0.78rem;
-  color: var(--glass-text-secondary, #475569);
+  color: #6B7280;
 }
 
 .meta-item dd {
   margin: 0;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  color: #111827;
   word-break: break-all;
 }
 
 .content-box {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 12px;
-  background: rgba(248, 250, 252, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  color: var(--glass-text-primary, #0f172a);
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #111827;
   font-size: 0.88rem;
   line-height: 1.65;
   white-space: pre-wrap;
@@ -1008,14 +1191,15 @@ onMounted(() => {
 }
 
 .content-box--reply {
-  background: rgba(236, 253, 245, 0.72);
-  border-color: rgba(16, 185, 129, 0.28);
+  background: rgba(4, 120, 87, 0.06);
+  border-color: rgba(4, 120, 87, 0.18);
+  color: #111827;
 }
 
 .empty-reply {
   margin: 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: #6B7280;
 }
 
 .drawer-actions {

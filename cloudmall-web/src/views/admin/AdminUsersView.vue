@@ -1,15 +1,20 @@
 <template>
   <section class="admin-page" aria-labelledby="admin-users-heading">
     <!-- 顶部玻璃标题栏 -->
-    <header class="glass-header-bar page-header">
-      <div class="header-main">
-        <div class="header-title-row">
-          <h1 id="admin-users-heading" class="page-title">用户管理</h1>
-          <span class="glass-pill count-pill">共 {{ total }} 位用户</span>
+    <header class="glass-panel page-header">
+      <div class="header-leading">
+        <div class="glass-icon-box page-icon-box page-icon-box--users" aria-hidden="true">
+          <el-icon :size="20"><UserFilled /></el-icon>
         </div>
-        <p class="page-subtitle">
-          检索平台注册账号、脱敏联系方式与角色权限，支持安全启停账号状态
-        </p>
+        <div class="header-main">
+          <div class="header-title-row">
+            <h1 id="admin-users-heading" class="page-title">用户管理</h1>
+            <span class="glass-pill count-pill">共 {{ total }} 位用户</span>
+          </div>
+          <p class="page-subtitle">
+            检索平台注册账号、脱敏联系方式与角色权限，支持安全启停账号状态
+          </p>
+        </div>
       </div>
       <div class="header-actions">
         <el-button :icon="Refresh" @click="fetchUsers" :loading="loading">
@@ -89,7 +94,7 @@
         >
           <el-table-column prop="id" label="ID" width="84" align="center">
             <template #default="{ row }">
-              <span class="mono-num">#{{ row.id }}</span>
+              <span class="mono-num id-text">#{{ row.id }}</span>
             </template>
           </el-table-column>
 
@@ -127,9 +132,10 @@
             <template #default="{ row }">
               <el-tag
                 :type="row.role === 'ADMIN' ? 'danger' : 'primary'"
-                effect="light"
+                effect="plain"
                 round
                 class="role-tag"
+                :class="row.role === 'ADMIN' ? 'role-tag--admin' : 'role-tag--user'"
               >
                 <el-icon class="tag-icon" aria-hidden="true">
                   <Lock v-if="row.role === 'ADMIN'" />
@@ -198,7 +204,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Lock, Refresh, Search as SearchIcon, User } from '@element-plus/icons-vue'
+import { Lock, Refresh, Search as SearchIcon, User, UserFilled } from '@element-plus/icons-vue'
 import { adminPageUsers, adminUpdateUserStatus } from '@/api/user'
 import { useUserStore } from '@/stores/user'
 
@@ -306,7 +312,7 @@ onMounted(() => {
 .admin-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .page-header {
@@ -314,15 +320,23 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px;
-  padding: 18px 22px;
-  border-radius: 18px;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 24px;
+}
+
+.header-leading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
 }
 
 .header-main {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .header-title-row {
@@ -332,32 +346,47 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
+.glass-icon-box.page-icon-box {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.glass-icon-box.page-icon-box--users {
+  color: #1D4ED8;
+}
+
 .page-title {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
-  letter-spacing: -0.01em;
+  color: var(--glass-text-primary, #111827);
+  letter-spacing: -0.025em;
 }
 
 .page-subtitle {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
-.count-pill {
+.glass-pill.count-pill {
   min-block-size: auto;
   padding: 4px 12px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--glass-accent, #2563eb);
+  color: #374151;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   pointer-events: none;
 }
 
 .filter-panel {
-  padding: 18px 22px 6px;
-  border-radius: 18px;
+  padding: 20px 24px 8px;
+  border-radius: 24px;
 }
 
 .filter-grid {
@@ -382,24 +411,29 @@ onMounted(() => {
 .filter-buttons {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 12px;
   margin-inline-start: auto;
 }
 
 .table-panel {
-  padding: 16px 20px 18px;
-  border-radius: 20px;
+  padding: 18px 22px 20px;
+  border-radius: 24px;
 }
 
 .table-scroll {
   overflow-x: auto;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .table-scroll:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+  outline: 2px solid var(--glass-accent-blue, #1D4ED8);
   outline-offset: 2px;
+}
+
+.id-text {
+  color: var(--glass-text-muted, #6B7280);
+  font-weight: 600;
 }
 
 .user-cell {
@@ -409,65 +443,94 @@ onMounted(() => {
 }
 
 .user-avatar {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 0.8125rem;
   font-weight: 700;
-  color: #1d4ed8;
-  background: rgba(37, 99, 235, 0.12);
-  border: 1px solid rgba(37, 99, 235, 0.2);
+  color: #374151;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   flex-shrink: 0;
 }
 
 .user-avatar--admin {
-  color: #be123c;
-  background: rgba(225, 29, 72, 0.12);
-  border-color: rgba(225, 29, 72, 0.22);
+  color: #FFFFFF;
+  background: #111827;
+  border-color: #111827;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .user-identity {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .user-username {
-  font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  font-weight: 700;
+  color: #111827;
 }
 
 .self-badge {
   font-size: 0.72rem;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(37, 99, 235, 0.12);
-  color: #1d4ed8;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(29, 78, 216, 0.07);
+  border: 1px solid rgba(29, 78, 216, 0.18);
+  color: #1D4ED8;
   font-weight: 600;
 }
 
 .text-primary {
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
 }
 
 .mono-num {
   font-variant-numeric: tabular-nums;
 }
 
-.phone-text,
+.phone-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #374151;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+
 .time-text {
-  color: var(--glass-text-secondary, #475569);
-  font-size: 0.875rem;
+  color: var(--glass-text-secondary, #4B5563);
+  font-size: 0.85rem;
 }
 
 .role-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  font-weight: 600;
+}
+
+.el-tag.role-tag--admin {
+  --el-tag-bg-color: #111827;
+  --el-tag-border-color: #111827;
+  --el-tag-text-color: #FFFFFF;
+  background: #111827;
+  border-color: #111827;
+  color: #FFFFFF;
+}
+
+.el-tag.role-tag--user {
+  --el-tag-bg-color: rgba(255, 255, 255, 0.84);
+  --el-tag-border-color: rgba(15, 23, 42, 0.12);
+  --el-tag-text-color: #374151;
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #374151;
 }
 
 .tag-icon {
@@ -477,22 +540,31 @@ onMounted(() => {
 .status-switch-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .status-label {
-  font-size: 0.8125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
   font-weight: 600;
-  min-width: 28px;
-  text-align: left;
+  min-width: 44px;
+  border: 1px solid transparent;
 }
 
 .status-label--ok {
-  color: #059669;
+  color: #047857;
+  background: rgba(4, 120, 87, 0.08);
+  border-color: rgba(4, 120, 87, 0.20);
 }
 
 .status-label--off {
-  color: #dc2626;
+  color: #B91C1C;
+  background: rgba(185, 28, 28, 0.07);
+  border-color: rgba(185, 28, 28, 0.18);
 }
 
 .table-footer {
@@ -501,13 +573,13 @@ onMounted(() => {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .footer-summary {
   font-size: 0.8125rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 </style>

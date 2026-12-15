@@ -1,25 +1,35 @@
 <template>
   <section class="admin-page" aria-labelledby="admin-products-heading">
     <!-- 顶部玻璃标题栏 -->
-    <header class="glass-header-bar page-header">
-      <div class="header-main">
-        <div class="header-title-row">
-          <h1 id="admin-products-heading" class="page-title">商品管理</h1>
-          <span class="glass-pill count-pill">共 {{ total }} 件商品</span>
-          <span class="glass-pill feign-header-pill">
-            <el-icon aria-hidden="true"><Connection /></el-icon>
-            <span>创建人 Feign 跨服务回填</span>
-          </span>
+    <header class="glass-panel page-header">
+      <div class="header-leading">
+        <div class="glass-icon-box page-icon-box page-icon-box--products" aria-hidden="true">
+          <el-icon :size="20"><Goods /></el-icon>
         </div>
-        <p class="page-subtitle">
-          管理全平台商品档案、库存价格与上下架流转；创建人昵称由商品服务通过 OpenFeign 实时回填
-        </p>
+        <div class="header-main">
+          <div class="header-title-row">
+            <h1 id="admin-products-heading" class="page-title">商品管理</h1>
+            <span class="glass-pill count-pill">共 {{ total }} 件商品</span>
+            <span class="glass-pill feign-header-pill">
+              <el-icon aria-hidden="true"><Connection /></el-icon>
+              <span>创建人 Feign 跨服务回填</span>
+            </span>
+          </div>
+          <p class="page-subtitle">
+            管理全平台商品档案、库存价格与上下架流转；创建人昵称由商品服务通过 OpenFeign 实时回填
+          </p>
+        </div>
       </div>
       <div class="header-actions">
         <el-button :icon="Refresh" :loading="loading" @click="fetchProducts">
           刷新
         </el-button>
-        <el-button type="primary" :icon="Plus" @click="openCreateDialog">
+        <el-button
+          type="primary"
+          class="obsidian-cta-btn"
+          :icon="Plus"
+          @click="openCreateDialog"
+        >
           新增商品
         </el-button>
       </div>
@@ -103,7 +113,7 @@
           style="width: 100%"
           empty-text="暂无符合条件的商品"
         >
-          <el-table-column label="商品信息" min-width="220">
+          <el-table-column label="商品信息" min-width="250">
             <template #default="{ row }">
               <div class="product-cell">
                 <div class="thumb-box">
@@ -146,7 +156,7 @@
             </template>
           </el-table-column>
 
-          <el-table-column prop="categoryName" label="所属分类" width="105">
+          <el-table-column prop="categoryName" label="所属分类" width="96" class-name="category-col">
             <template #default="{ row }">
               <span class="glass-pill category-pill">
                 {{ row.categoryName || `分类 #${row.categoryId ?? '-'}` }}
@@ -154,18 +164,18 @@
             </template>
           </el-table-column>
 
-          <el-table-column prop="price" label="价格" width="95" align="right">
+          <el-table-column prop="price" label="价格" width="88" align="right" class-name="price-col">
             <template #default="{ row }">
               <span class="price-text mono-num">¥{{ formatPrice(row.price) }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column prop="stock" label="库存" width="95" align="center">
+          <el-table-column prop="stock" label="库存" width="76" align="center" class-name="stock-col">
             <template #default="{ row }">
               <el-tag
                 v-if="Number(row.stock) <= 0"
                 type="danger"
-                effect="light"
+                effect="plain"
                 round
                 class="stock-alert-tag"
               >
@@ -182,13 +192,13 @@
             </template>
           </el-table-column>
 
-          <el-table-column prop="sales" label="销量" width="70" align="center">
+          <el-table-column prop="sales" label="销量" width="64" align="center" class-name="sales-col">
             <template #default="{ row }">
               <span class="mono-num sales-value">{{ row.sales ?? 0 }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column prop="creatorNickname" label="创建人 (Feign)" min-width="145">
+          <el-table-column prop="creatorNickname" label="创建人 (Feign)" width="162" class-name="creator-col">
             <template #default="{ row }">
               <el-tooltip
                 v-if="row.creatorNickname"
@@ -437,6 +447,7 @@ import {
   Connection,
   Delete,
   Edit,
+  Goods,
   Picture,
   Plus,
   Refresh,
@@ -716,7 +727,7 @@ onMounted(async () => {
 .admin-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .page-header {
@@ -724,15 +735,23 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px;
-  padding: 18px 22px;
-  border-radius: 18px;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 24px;
+}
+
+.header-leading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
 }
 
 .header-main {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .header-title-row {
@@ -742,18 +761,30 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 
+.glass-icon-box.page-icon-box {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.glass-icon-box.page-icon-box--products {
+  color: #111827;
+}
+
 .page-title {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
-  letter-spacing: -0.01em;
+  color: var(--glass-text-primary, #111827);
+  letter-spacing: -0.025em;
 }
 
 .page-subtitle {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .header-actions {
@@ -762,16 +793,40 @@ onMounted(async () => {
   gap: 10px;
 }
 
-.count-pill {
+.el-button.obsidian-cta-btn {
+  background: var(--glass-accent-gradient, linear-gradient(180deg, #1F2937 0%, #111827 100%));
+  border: 1px solid #111827;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 12px rgba(15, 23, 42, 0.16);
+}
+
+.el-button.obsidian-cta-btn:hover,
+.el-button.obsidian-cta-btn:focus-visible {
+  background: #030712;
+  border-color: #030712;
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 6px 16px rgba(15, 23, 42, 0.22);
+  transform: translateY(-1px);
+}
+
+.glass-pill.count-pill {
   min-block-size: auto;
   padding: 4px 12px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--glass-accent, #2563eb);
+  color: #374151;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   pointer-events: none;
 }
 
-.feign-header-pill {
+.glass-pill.feign-header-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -779,13 +834,15 @@ onMounted(async () => {
   padding: 4px 12px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #0369a1;
+  color: #1E40AF;
+  background: rgba(29, 78, 216, 0.07);
+  border-color: rgba(29, 78, 216, 0.18);
   pointer-events: none;
 }
 
 .filter-panel {
-  padding: 18px 22px 6px;
-  border-radius: 18px;
+  padding: 20px 24px 8px;
+  border-radius: 24px;
 }
 
 .filter-grid {
@@ -820,17 +877,17 @@ onMounted(async () => {
 }
 
 .table-panel {
-  padding: 16px 20px 18px;
-  border-radius: 20px;
+  padding: 18px 22px 20px;
+  border-radius: 24px;
 }
 
 .table-scroll {
   overflow-x: auto;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .table-scroll:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+  outline: 2px solid var(--glass-accent-blue, #1D4ED8);
   outline-offset: 2px;
 }
 
@@ -844,12 +901,12 @@ onMounted(async () => {
 .thumb-box {
   width: 48px;
   height: 48px;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-  background: rgba(241, 245, 249, 0.8);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  background: #F8FAFC;
 }
 
 .product-thumb {
@@ -867,12 +924,12 @@ onMounted(async () => {
   justify-content: center;
   gap: 2px;
   font-size: 0.7rem;
-  color: #64748b;
-  background: linear-gradient(135deg, rgba(226, 232, 240, 0.75), rgba(241, 245, 249, 0.9));
+  color: var(--glass-text-muted, #6B7280);
+  background: #F3F4F6;
 }
 
 .thumb-fallback--broken {
-  color: #94a3b8;
+  color: #9CA3AF;
 }
 
 .product-meta {
@@ -892,13 +949,13 @@ onMounted(async () => {
 .product-id {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--glass-text-muted, #6B7280);
   flex-shrink: 0;
 }
 
 .product-name {
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -907,24 +964,38 @@ onMounted(async () => {
 .product-subtitle {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.category-pill {
+.glass-pill.category-pill {
   display: inline-block;
   min-block-size: auto;
   padding: 2px 8px;
   font-size: 0.76rem;
   font-weight: 500;
-  color: var(--glass-text-primary, #0f172a);
-  max-width: 90px;
+  color: #374151;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.09);
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
+}
+
+.table-scroll :deep(.category-col .cell),
+.table-scroll :deep(.price-col .cell),
+.table-scroll :deep(.sales-col .cell),
+.table-scroll :deep(.creator-col .cell) {
+  padding-inline: 8px;
+}
+
+.table-scroll :deep(.stock-col .cell) {
+  padding-inline: 4px;
+  overflow: visible;
 }
 
 .mono-num {
@@ -932,16 +1003,25 @@ onMounted(async () => {
 }
 
 .price-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--glass-price, #e11d48);
+  font-size: 0.92rem;
+  color: #111827;
 }
 
-.stock-alert-tag {
+.el-tag.stock-alert-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  padding: 0 6px;
+  font-size: 0.72rem;
   font-weight: 600;
+  --el-tag-bg-color: rgba(185, 28, 28, 0.07);
+  --el-tag-border-color: rgba(185, 28, 28, 0.18);
+  --el-tag-text-color: #B91C1C;
+  background: rgba(185, 28, 28, 0.07);
+  border-color: rgba(185, 28, 28, 0.18);
+  color: #B91C1C;
 }
 
 .tag-icon {
@@ -950,15 +1030,15 @@ onMounted(async () => {
 
 .stock-value {
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
 }
 
 .stock-value--low {
-  color: #d97706;
+  color: #B45309;
 }
 
 .sales-value {
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
   font-weight: 500;
 }
 
@@ -967,15 +1047,15 @@ onMounted(async () => {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 9999px;
   font-size: 0.8rem;
   max-width: 100%;
 }
 
 .creator-chip--ok {
-  background: rgba(14, 165, 233, 0.1);
-  border: 1px solid rgba(14, 165, 233, 0.24);
-  color: #0369a1;
+  background: rgba(29, 78, 216, 0.07);
+  border: 1px solid rgba(29, 78, 216, 0.18);
+  color: #1E40AF;
 }
 
 .feign-tag {
@@ -983,24 +1063,24 @@ onMounted(async () => {
   font-weight: 700;
   letter-spacing: 0.03em;
   padding: 1px 6px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #2563eb, #06b6d4);
-  color: #ffffff;
+  border-radius: 9999px;
+  background: #1E40AF;
+  color: #FFFFFF;
   flex-shrink: 0;
 }
 
 .creator-name {
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  color: #1E40AF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .creator-chip--fallback {
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #b45309;
+  background: rgba(180, 83, 9, 0.08);
+  border: 1px solid rgba(180, 83, 9, 0.20);
+  color: #92400E;
   font-weight: 600;
 }
 
@@ -1018,11 +1098,11 @@ onMounted(async () => {
 }
 
 .status-label--on {
-  color: #059669;
+  color: #047857;
 }
 
 .status-label--off {
-  color: #64748b;
+  color: var(--glass-text-muted, #6B7280);
 }
 
 .row-actions {
@@ -1045,14 +1125,14 @@ onMounted(async () => {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .footer-summary {
   font-size: 0.8125rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .dialog-form {
@@ -1084,8 +1164,8 @@ onMounted(async () => {
   border-radius: 10px;
   overflow: hidden;
   flex-shrink: 0;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: rgba(241, 245, 249, 0.8);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #F8FAFC;
 }
 
 .preview-thumb {
@@ -1096,12 +1176,12 @@ onMounted(async () => {
 
 .create-tip {
   margin: 4px 0 0;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border-radius: 12px;
   font-size: 0.8rem;
-  color: #0369a1;
-  background: rgba(14, 165, 233, 0.08);
-  border: 1px solid rgba(14, 165, 233, 0.18);
+  color: #1E40AF;
+  background: rgba(29, 78, 216, 0.06);
+  border: 1px solid rgba(29, 78, 216, 0.16);
 }
 
 .dialog-footer {

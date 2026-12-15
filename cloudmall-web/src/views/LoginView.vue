@@ -8,243 +8,257 @@
         </router-link>
       </div>
 
-      <section class="glass-panel login-card" aria-labelledby="auth-heading">
-        <header class="auth-header">
-          <div class="brand-badge" aria-hidden="true">CM</div>
-          <div>
-            <h1 id="auth-heading" class="auth-title">CloudMall 云购</h1>
-            <p class="auth-subtitle">轻盈冰川玻璃态 · 云原生微服务电商平台</p>
-          </div>
-        </header>
-
-        <div class="auth-tabs" role="tablist" aria-label="登录或注册切换">
-          <button
-            id="tab-login"
-            type="button"
-            role="tab"
-            :aria-selected="activeTab === 'login'"
-            aria-controls="panel-login"
-            class="auth-tab-btn"
-            :class="{ 'is-active': activeTab === 'login' }"
-            @click="switchTab('login')"
-          >
-            账号登录
-          </button>
-          <button
-            id="tab-register"
-            type="button"
-            role="tab"
-            :aria-selected="activeTab === 'register'"
-            aria-controls="panel-register"
-            class="auth-tab-btn"
-            :class="{ 'is-active': activeTab === 'register' }"
-            @click="switchTab('register')"
-          >
-            新用户注册
-          </button>
-        </div>
-
-        <!-- 登录面板 -->
-        <div
-          v-show="activeTab === 'login'"
-          id="panel-login"
-          role="tabpanel"
-          aria-labelledby="tab-login"
-          class="auth-panel"
-        >
-          <el-form
-            ref="loginFormRef"
-            :model="loginForm"
-            :rules="loginRules"
-            label-position="top"
-            class="auth-form"
-            @submit.prevent="handleLogin"
-          >
-            <el-form-item label="用户名" prop="username">
-              <el-input
-                v-model.trim="loginForm.username"
-                name="username"
-                placeholder="请输入用户名（如 alice 或 admin）"
-                autocomplete="username"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                size="large"
-                clearable
-              >
-                <template #prefix>
-                  <el-icon aria-hidden="true"><User /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-
-            <el-form-item label="登录密码" prop="password">
-              <el-input
-                v-model="loginForm.password"
-                name="password"
-                type="password"
-                placeholder="请输入登录密码"
-                autocomplete="current-password"
-                show-password
-                size="large"
-              >
-                <template #prefix>
-                  <el-icon aria-hidden="true"><Lock /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-
-            <el-button
-              type="primary"
-              native-type="submit"
-              size="large"
-              :loading="loginLoading"
-              class="submit-btn"
-            >
-              立即登录
-            </el-button>
-          </el-form>
-
-          <div class="demo-accounts" aria-label="答辩体验账号快捷填充">
-            <div class="demo-title">
-              <el-icon aria-hidden="true"><MagicStick /></el-icon>
-              <span>答辩演示 · 体验账号一键填充</span>
+      <LiquidGlass
+        tag="section"
+        aria-labelledby="auth-heading"
+        class="login-card-lg"
+        :corner-radius="24"
+        :displacement-scale="50"
+        :aberration-intensity="1.6"
+        :blur-amount="3"
+        :elasticity="0.10"
+        :hover-scale="1.01"
+      >
+        <div class="login-card-inner">
+          <header class="auth-header">
+            <div class="brand-icon-box" aria-hidden="true">
+              <el-icon :size="22"><ShoppingBag /></el-icon>
             </div>
-            <div class="demo-pills">
-              <button
-                type="button"
-                class="glass-pill demo-pill-btn"
-                @click="fillDemoAccount('alice', '123456', '买家')"
+            <div>
+              <h1 id="auth-heading" class="auth-title">CloudMall 云购</h1>
+              <p class="auth-subtitle">简约白瓷商务 · 云原生微服务电商平台</p>
+            </div>
+          </header>
+
+          <div class="auth-tabs" role="tablist" aria-label="登录或注册切换">
+            <button
+              id="tab-login"
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'login'"
+              aria-controls="panel-login"
+              class="auth-tab-btn"
+              :class="{ 'is-active': activeTab === 'login' }"
+              @click="switchTab('login')"
+            >
+              账号登录
+            </button>
+            <button
+              id="tab-register"
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'register'"
+              aria-controls="panel-register"
+              class="auth-tab-btn"
+              :class="{ 'is-active': activeTab === 'register' }"
+              @click="switchTab('register')"
+            >
+              新用户注册
+            </button>
+          </div>
+
+          <!-- 登录面板 -->
+          <div
+            v-show="activeTab === 'login'"
+            id="panel-login"
+            role="tabpanel"
+            aria-labelledby="tab-login"
+            class="auth-panel"
+          >
+            <el-form
+              ref="loginFormRef"
+              :model="loginForm"
+              :rules="loginRules"
+              label-position="top"
+              class="auth-form"
+              @submit.prevent="handleLogin"
+            >
+              <el-form-item label="用户名" prop="username">
+                <el-input
+                  v-model.trim="loginForm.username"
+                  name="username"
+                  placeholder="请输入用户名（如 alice 或 admin）"
+                  autocomplete="username"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  size="large"
+                  clearable
+                >
+                  <template #prefix>
+                    <el-icon aria-hidden="true"><User /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+
+              <el-form-item label="登录密码" prop="password">
+                <el-input
+                  v-model="loginForm.password"
+                  name="password"
+                  type="password"
+                  placeholder="请输入登录密码"
+                  autocomplete="current-password"
+                  show-password
+                  size="large"
+                >
+                  <template #prefix>
+                    <el-icon aria-hidden="true"><Lock /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+
+              <el-button
+                type="primary"
+                native-type="submit"
+                size="large"
+                :loading="loginLoading"
+                class="submit-btn glass-btn-primary"
               >
-                <span class="demo-role buyer">买家</span>
-                <span>alice / 123456</span>
-              </button>
-              <button
-                type="button"
-                class="glass-pill demo-pill-btn"
-                @click="fillDemoAccount('admin', '123456', '管理员')"
-              >
-                <span class="demo-role admin">管理员</span>
-                <span>admin / 123456</span>
-              </button>
+                立即登录
+              </el-button>
+            </el-form>
+
+            <div class="demo-accounts" aria-label="答辩体验账号快捷填充">
+              <div class="demo-title">
+                <el-icon aria-hidden="true"><MagicStick /></el-icon>
+                <span>答辩演示 · 体验账号一键填充</span>
+              </div>
+              <div class="demo-pills">
+                <button
+                  type="button"
+                  class="glass-pill demo-pill-btn"
+                  @click="fillDemoAccount('alice', '123456', '买家')"
+                >
+                  <span class="demo-role buyer">买家</span>
+                  <span class="demo-cred">alice / 123456</span>
+                </button>
+                <button
+                  type="button"
+                  class="glass-pill demo-pill-btn"
+                  @click="fillDemoAccount('admin', '123456', '管理员')"
+                >
+                  <span class="demo-role admin">管理员</span>
+                  <span class="demo-cred">admin / 123456</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- 注册面板 -->
-        <div
-          v-show="activeTab === 'register'"
-          id="panel-register"
-          role="tabpanel"
-          aria-labelledby="tab-register"
-          class="auth-panel"
-        >
-          <el-form
-            ref="registerFormRef"
-            :model="registerForm"
-            :rules="registerRules"
-            label-position="top"
-            class="auth-form"
-            @submit.prevent="handleRegister"
+          <!-- 注册面板 -->
+          <div
+            v-show="activeTab === 'register'"
+            id="panel-register"
+            role="tabpanel"
+            aria-labelledby="tab-register"
+            class="auth-panel"
           >
-            <el-form-item label="用户名（3~30个字符）" prop="username">
-              <el-input
-                v-model.trim="registerForm.username"
-                name="registerUsername"
-                placeholder="请设置登录用户名"
-                autocomplete="username"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                maxlength="30"
-                size="large"
-                clearable
-              >
-                <template #prefix>
-                  <el-icon aria-hidden="true"><User /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-
-            <el-form-item label="用户昵称" prop="nickname">
-              <el-input
-                v-model.trim="registerForm.nickname"
-                name="nickname"
-                placeholder="请输入展示昵称"
-                autocomplete="name"
-                maxlength="50"
-                size="large"
-                clearable
-              >
-                <template #prefix>
-                  <el-icon aria-hidden="true"><UserFilled /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-
-            <el-form-item label="手机号码（选填，11位大陆手机号）" prop="phone">
-              <el-input
-                v-model.trim="registerForm.phone"
-                name="phone"
-                placeholder="例如 13800138000（系统将自动隐私脱敏展示）"
-                autocomplete="tel"
-                inputmode="tel"
-                maxlength="11"
-                size="large"
-                clearable
-              >
-                <template #prefix>
-                  <el-icon aria-hidden="true"><Iphone /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-
-            <el-form-item label="登录密码（6~32位）" prop="password">
-              <el-input
-                v-model="registerForm.password"
-                name="newPassword"
-                type="password"
-                placeholder="请设置 6~32 位登录密码"
-                autocomplete="new-password"
-                maxlength="32"
-                show-password
-                size="large"
-              >
-                <template #prefix>
-                  <el-icon aria-hidden="true"><Lock /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-
-            <el-form-item label="确认密码" prop="confirmPassword">
-              <el-input
-                v-model="registerForm.confirmPassword"
-                name="confirmPassword"
-                type="password"
-                placeholder="请再次输入密码以确认"
-                autocomplete="new-password"
-                maxlength="32"
-                show-password
-                size="large"
-              >
-                <template #prefix>
-                  <el-icon aria-hidden="true"><Key /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-
-            <el-button
-              type="primary"
-              native-type="submit"
-              size="large"
-              :loading="registerLoading"
-              class="submit-btn"
+            <el-form
+              ref="registerFormRef"
+              :model="registerForm"
+              :rules="registerRules"
+              label-position="top"
+              class="auth-form"
+              @submit.prevent="handleRegister"
             >
-              创建 CloudMall 账号
-            </el-button>
-          </el-form>
+              <el-form-item label="用户名（3~30个字符）" prop="username">
+                <el-input
+                  v-model.trim="registerForm.username"
+                  name="registerUsername"
+                  placeholder="请设置登录用户名"
+                  autocomplete="username"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  maxlength="30"
+                  size="large"
+                  clearable
+                >
+                  <template #prefix>
+                    <el-icon aria-hidden="true"><User /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+
+              <el-form-item label="用户昵称" prop="nickname">
+                <el-input
+                  v-model.trim="registerForm.nickname"
+                  name="nickname"
+                  placeholder="请输入展示昵称"
+                  autocomplete="name"
+                  maxlength="50"
+                  size="large"
+                  clearable
+                >
+                  <template #prefix>
+                    <el-icon aria-hidden="true"><UserFilled /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+
+              <el-form-item label="手机号码（选填，11位大陆手机号）" prop="phone">
+                <el-input
+                  v-model.trim="registerForm.phone"
+                  name="phone"
+                  placeholder="例如 13800138000（系统将自动隐私脱敏展示）"
+                  autocomplete="tel"
+                  inputmode="tel"
+                  maxlength="11"
+                  size="large"
+                  clearable
+                >
+                  <template #prefix>
+                    <el-icon aria-hidden="true"><Iphone /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+
+              <el-form-item label="登录密码（6~32位）" prop="password">
+                <el-input
+                  v-model="registerForm.password"
+                  name="newPassword"
+                  type="password"
+                  placeholder="请设置 6~32 位登录密码"
+                  autocomplete="new-password"
+                  maxlength="32"
+                  show-password
+                  size="large"
+                >
+                  <template #prefix>
+                    <el-icon aria-hidden="true"><Lock /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+
+              <el-form-item label="确认密码" prop="confirmPassword">
+                <el-input
+                  v-model="registerForm.confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  placeholder="请再次输入密码以确认"
+                  autocomplete="new-password"
+                  maxlength="32"
+                  show-password
+                  size="large"
+                >
+                  <template #prefix>
+                    <el-icon aria-hidden="true"><Key /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+
+              <el-button
+                type="primary"
+                native-type="submit"
+                size="large"
+                :loading="registerLoading"
+                class="submit-btn glass-btn-primary"
+              >
+                创建 CloudMall 账号
+              </el-button>
+            </el-form>
+          </div>
         </div>
-      </section>
+      </LiquidGlass>
     </div>
   </main>
 </template>
@@ -259,9 +273,11 @@ import {
   Key,
   Lock,
   MagicStick,
+  ShoppingBag,
   User,
   UserFilled
 } from '@element-plus/icons-vue'
+import LiquidGlass from '@/components/LiquidGlass.vue'
 import { login, register } from '@/api/user'
 import { useUserStore } from '@/stores/user'
 
@@ -431,15 +447,15 @@ const handleRegister = async () => {
   min-block-size: 100dvh;
   display: grid;
   place-items: center;
-  padding: 28px 16px;
+  padding: 32px 16px;
 }
 
 .login-shell {
   inline-size: 100%;
-  max-inline-size: 460px;
+  max-inline-size: 468px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .login-top-nav {
@@ -451,57 +467,55 @@ const handleRegister = async () => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  color: var(--glass-text-primary, #0f172a);
-  text-decoration: none;
+  padding: 8px 18px;
   font-size: 0.875rem;
   font-weight: 500;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none;
 }
 
-.back-home-link:hover {
-  transform: translateY(-1px);
-  color: var(--glass-accent, #2563eb);
+.login-card-lg {
+  display: block;
+  inline-size: 100%;
 }
 
-.login-card {
-  padding: 32px 28px;
-  border-radius: 24px;
+.login-card-inner {
+  padding: 34px 32px 30px;
 }
 
 .auth-header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-block-end: 24px;
+  gap: 16px;
+  margin-block-end: 26px;
 }
 
-.brand-badge {
-  inline-size: 48px;
-  block-size: 48px;
-  border-radius: 16px;
-  background: var(--glass-accent-gradient, linear-gradient(135deg, #2563eb 0%, #06b6d4 100%));
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 1.125rem;
-  display: grid;
-  place-items: center;
+.brand-icon-box {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+  background: var(--glass-accent-gradient, linear-gradient(180deg, #1F2937 0%, #111827 100%));
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  color: #FFFFFF;
+  text-shadow: var(--glass-text-halo-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px -6px rgba(15, 23, 42, 0.28);
 }
 
 .auth-title {
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .auth-subtitle {
   margin: 4px 0 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .auth-tabs {
@@ -510,9 +524,9 @@ const handleRegister = async () => {
   gap: 6px;
   padding: 5px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
-  margin-block-end: 22px;
+  background: rgba(15, 23, 42, 0.045);
+  border: 1px solid var(--glass-border, rgba(15, 23, 42, 0.08));
+  margin-block-end: 24px;
 }
 
 .auth-tab-btn {
@@ -522,37 +536,39 @@ const handleRegister = async () => {
   border-radius: 10px;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
 }
 
 .auth-tab-btn:hover {
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
+  background: rgba(255, 255, 255, 0.65);
 }
 
 .auth-tab-btn.is-active {
-  background: var(--glass-accent-gradient, linear-gradient(135deg, #2563eb 0%, #06b6d4 100%));
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  background: var(--glass-accent-gradient, linear-gradient(180deg, #1F2937 0%, #111827 100%));
+  color: #FFFFFF;
+  text-shadow: var(--glass-text-halo-dark);
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.30);
 }
 
 .auth-tab-btn:focus-visible,
 .demo-pill-btn:focus-visible,
 .back-home-link:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+  outline: 2px solid var(--glass-accent, #111827);
   outline-offset: 2px;
 }
 
 .auth-form :deep(.el-form-item__label) {
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
   font-weight: 600;
   padding-block-end: 6px;
 }
 
 .submit-btn {
   inline-size: 100%;
-  margin-block-start: 8px;
+  margin-block-start: 10px;
   min-block-size: 46px;
   font-size: 1rem;
   font-weight: 600;
@@ -560,19 +576,23 @@ const handleRegister = async () => {
 }
 
 .demo-accounts {
-  margin-block-start: 22px;
-  padding-block-start: 18px;
-  border-block-start: 1px solid rgba(148, 163, 184, 0.28);
+  margin-block-start: 24px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .demo-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--glass-text-secondary, #475569);
-  margin-block-end: 10px;
+  color: var(--glass-text-secondary, #4B5563);
+  margin-block-end: 12px;
+}
+
+.demo-title :deep(.el-icon) {
+  color: var(--glass-text-primary, #111827);
 }
 
 .demo-pills {
@@ -582,54 +602,51 @@ const handleRegister = async () => {
 }
 
 .demo-pill-btn {
-  flex: 1 1 170px;
+  flex: 1 1 175px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 9px 14px;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
-  background: rgba(255, 255, 255, 0.62);
-  color: var(--glass-text-primary, #0f172a);
   font-size: 0.8125rem;
   font-weight: 600;
+  color: var(--glass-text-primary, #111827);
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.demo-pill-btn:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(37, 99, 235, 0.45);
+.demo-cred {
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-text-primary, #111827);
 }
 
 .demo-role {
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 2px 9px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .demo-role.buyer {
-  background: rgba(37, 99, 235, 0.12);
-  color: #1d4ed8;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  color: #111827;
 }
 
 .demo-role.admin {
-  background: rgba(6, 182, 212, 0.16);
-  color: #0e7490;
+  background: #111827;
+  border: 1px solid #111827;
+  color: #FFFFFF;
+  text-shadow: var(--glass-text-halo-dark);
 }
 
 @media (max-width: 480px) {
-  .login-card {
+  .login-card-inner {
     padding: 24px 18px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .back-home-link,
-  .auth-tab-btn,
-  .demo-pill-btn {
+  .auth-tab-btn {
     transition: none;
   }
 }

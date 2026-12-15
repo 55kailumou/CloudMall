@@ -88,44 +88,57 @@
     </aside>
 
     <div class="admin-content-col">
-      <header class="admin-topbar glass-header-bar">
-        <div class="topbar-left">
-          <button
-            type="button"
-            class="glass-pill topbar-menu-btn"
-            :aria-expanded="sidebarOpen"
-            aria-controls="admin-sidebar"
-            aria-label="打开侧边导航"
-            @click="sidebarOpen = !sidebarOpen"
-          >
-            <el-icon aria-hidden="true" :size="18"><Menu /></el-icon>
-          </button>
+      <div class="admin-topbar-wrap">
+        <LiquidGlass
+          tag="header"
+          class="admin-topbar-glass"
+          :corner-radius="999"
+          :displacement-scale="46"
+          :aberration-intensity="1.6"
+          :blur-amount="2.5"
+          :elasticity="0.08"
+          :hover-scale="1.008"
+        >
+          <div class="admin-topbar">
+            <div class="topbar-left">
+              <button
+                type="button"
+                class="glass-pill topbar-menu-btn"
+                :aria-expanded="sidebarOpen"
+                aria-controls="admin-sidebar"
+                aria-label="打开侧边导航"
+                @click="sidebarOpen = !sidebarOpen"
+              >
+                <el-icon aria-hidden="true" :size="18"><Menu /></el-icon>
+              </button>
 
-          <nav class="admin-breadcrumb" aria-label="当前位置">
-            <span class="crumb-root">CloudMall 管理后台</span>
-            <span class="crumb-sep" aria-hidden="true">/</span>
-            <strong class="crumb-current">{{ currentModuleTitle }}</strong>
-          </nav>
-        </div>
+              <nav class="admin-breadcrumb" aria-label="当前位置">
+                <span class="crumb-root">CloudMall 管理后台</span>
+                <span class="crumb-sep" aria-hidden="true">/</span>
+                <strong class="crumb-current">{{ currentModuleTitle }}</strong>
+              </nav>
+            </div>
 
-        <div class="topbar-right">
-          <router-link to="/" class="glass-pill topbar-shop-link">
-            <el-icon aria-hidden="true" :size="14"><Shop /></el-icon>
-            <span>前台首页</span>
-          </router-link>
+            <div class="topbar-right">
+              <router-link to="/" class="glass-pill topbar-shop-link">
+                <el-icon aria-hidden="true" :size="14"><Shop /></el-icon>
+                <span>前台首页</span>
+              </router-link>
 
-          <div class="admin-user-pill">
-            <span class="admin-avatar" aria-hidden="true">{{ adminInitial }}</span>
-            <span class="admin-name">{{ userStore.displayName }}</span>
-            <span class="admin-role-tag">ADMIN</span>
+              <div class="admin-user-pill">
+                <span class="admin-avatar" aria-hidden="true">{{ adminInitial }}</span>
+                <span class="admin-name">{{ userStore.displayName }}</span>
+                <span class="admin-role-tag">ADMIN</span>
+              </div>
+
+              <button type="button" class="glass-pill topbar-logout-btn" @click="handleLogout">
+                <el-icon aria-hidden="true" :size="14"><SwitchButton /></el-icon>
+                <span>退出</span>
+              </button>
+            </div>
           </div>
-
-          <button type="button" class="glass-pill topbar-logout-btn" @click="handleLogout">
-            <el-icon aria-hidden="true" :size="14"><SwitchButton /></el-icon>
-            <span>退出</span>
-          </button>
-        </div>
-      </header>
+        </LiquidGlass>
+      </div>
 
       <main id="admin-main-content" class="admin-main" tabindex="-1">
         <router-view />
@@ -151,6 +164,7 @@ import {
   SwitchButton,
   User
 } from '@element-plus/icons-vue'
+import LiquidGlass from '@/components/LiquidGlass.vue'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
@@ -218,19 +232,26 @@ onBeforeUnmount(() => {
 .admin-shell {
   display: flex;
   min-height: 100dvh;
-  padding: 14px;
-  gap: 16px;
+  padding: 16px;
+  gap: 20px;
 }
 
 .admin-sidebar {
   position: sticky;
-  top: 14px;
+  top: 16px;
   align-self: flex-start;
-  width: 248px;
-  min-height: calc(100dvh - 28px);
+  width: 252px;
+  min-height: calc(100dvh - 32px);
   display: flex;
   flex-direction: column;
-  padding: 18px 14px;
+  padding: 20px 14px;
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
   flex-shrink: 0;
   z-index: 120;
 }
@@ -240,7 +261,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   padding: 2px 6px 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .admin-brand {
@@ -248,19 +269,21 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: var(--glass-text-primary);
+  color: #111827;
 }
 
 .admin-brand-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
   background: var(--glass-accent-gradient);
-  color: #ffffff;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 12px -3px rgba(15, 23, 42, 0.28);
 }
 
 .admin-brand-text {
@@ -272,13 +295,14 @@ onBeforeUnmount(() => {
 .admin-brand-text strong {
   font-size: 16px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  color: #111827;
 }
 
 .admin-brand-text span {
   font-size: 11.5px;
-  font-weight: 600;
-  color: var(--glass-text-secondary);
+  font-weight: 500;
+  color: var(--glass-text-muted);
 }
 
 .sidebar-close-btn {
@@ -287,10 +311,10 @@ onBeforeUnmount(() => {
   justify-content: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid rgba(15, 23, 42, 0.10);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.72);
-  color: var(--glass-text-secondary);
+  background: rgba(255, 255, 255, 0.85);
+  color: #111827;
   cursor: pointer;
 }
 
@@ -301,11 +325,11 @@ onBeforeUnmount(() => {
 }
 
 .nav-group-label {
-  margin: 14px 10px 8px;
+  margin: 16px 10px 8px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--glass-text-secondary);
+  color: var(--glass-text-muted);
 }
 
 .nav-group-label:first-child {
@@ -327,74 +351,79 @@ onBeforeUnmount(() => {
   gap: 10px;
   width: 100%;
   min-block-size: 42px;
-  padding: 10px 14px;
-  border-radius: 14px;
+  padding: 10px 16px;
+  border-radius: 9999px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--glass-text-primary);
+  color: #334155;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease,
+    box-shadow 300ms ease;
 }
 
 .admin-nav-item:hover:not(.is-active):not(.is-reserved) {
-  background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(255, 255, 255, 0.9);
-  color: var(--glass-accent);
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.78);
+  color: #0F172A;
+  transform: scale(1.02);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.92), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+}
+
+.admin-nav-item:active:not(.is-reserved) {
+  transform: scale(0.98);
 }
 
 .admin-nav-item.is-active,
 .admin-nav-item[aria-current='page'] {
   background: var(--glass-accent-gradient);
-  color: #ffffff;
+  border-color: #111827;
+  color: #FFFFFF;
   font-weight: 600;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.26);
-}
-
-.admin-nav-item.is-active::before,
-.admin-nav-item[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  left: -6px;
-  top: 24%;
-  bottom: 24%;
-  width: 4px;
-  border-radius: 9999px;
-  background: var(--glass-accent);
+  text-shadow: var(--glass-text-halo-dark);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.22),
+    0 8px 20px -6px rgba(15, 23, 42, 0.30);
 }
 
 .admin-nav-item.is-reserved {
-  color: #64748b;
-  opacity: 0.78;
-  border: 1px dashed rgba(148, 163, 184, 0.34);
-  background: rgba(255, 255, 255, 0.34);
+  color: #6B7280;
+  border: 1px dashed rgba(15, 23, 42, 0.12);
+  background: rgba(248, 250, 252, 0.55);
 }
 
 .admin-nav-item.is-reserved:hover {
-  opacity: 0.95;
-  background: rgba(255, 255, 255, 0.56);
+  color: #111827;
+  border-color: rgba(15, 23, 42, 0.24);
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .nav-reserved-tag {
   margin-left: auto;
   font-size: 11px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 9999px;
-  background: rgba(100, 116, 139, 0.14);
-  color: #475569;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  color: #6B7280;
 }
 
 .sidebar-foot {
   padding-top: 14px;
-  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .back-shop-btn {
   width: 100%;
   font-size: 13.5px;
+  color: #111827;
 }
 
 .admin-content-col {
@@ -402,20 +431,26 @@ onBeforeUnmount(() => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+}
+
+.admin-topbar-wrap {
+  position: sticky;
+  top: 16px;
+  z-index: 90;
+}
+
+.admin-topbar-glass {
+  width: 100%;
 }
 
 .admin-topbar {
-  position: sticky;
-  top: 14px;
-  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-block-size: 62px;
-  padding: 10px 18px;
-  border-radius: 18px;
+  min-block-size: 60px;
+  padding: 8px 20px;
 }
 
 .topbar-left {
@@ -428,6 +463,7 @@ onBeforeUnmount(() => {
 .topbar-menu-btn {
   display: none;
   padding: 6px 10px;
+  color: #111827;
   cursor: pointer;
 }
 
@@ -445,12 +481,13 @@ onBeforeUnmount(() => {
 }
 
 .crumb-sep {
-  color: #94a3b8;
+  color: #9CA3AF;
 }
 
 .crumb-current {
-  color: var(--glass-text-primary);
+  color: #111827;
   font-weight: 700;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -466,15 +503,16 @@ onBeforeUnmount(() => {
 .topbar-shop-link,
 .topbar-logout-btn {
   min-block-size: 34px;
-  padding: 5px 12px;
+  padding: 5px 13px;
   font-size: 13px;
+  color: #111827;
   cursor: pointer;
 }
 
 .topbar-logout-btn:hover {
-  color: #be123c;
-  border-color: rgba(225, 29, 72, 0.28);
-  background: rgba(254, 226, 226, 0.72);
+  color: #B91C1C;
+  border-color: rgba(185, 28, 28, 0.22);
+  background: rgba(185, 28, 28, 0.07);
 }
 
 .admin-user-pill {
@@ -483,8 +521,15 @@ onBeforeUnmount(() => {
   gap: 8px;
   padding: 4px 10px 4px 5px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid var(--glass-border);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
+    inset -1px -1.5px 3px rgba(15, 23, 42, 0.08);
 }
 
 .admin-avatar {
@@ -494,16 +539,17 @@ onBeforeUnmount(() => {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--glass-accent-gradient);
-  color: #ffffff;
-  font-size: 13px;
+  background: #111827;
+  color: #FFFFFF;
+  text-shadow: var(--glass-text-halo-dark);
+  font-size: 12.5px;
   font-weight: 700;
 }
 
 .admin-name {
   font-size: 13px;
   font-weight: 600;
-  color: var(--glass-text-primary);
+  color: #0F172A;
   max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -514,16 +560,18 @@ onBeforeUnmount(() => {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 9999px;
-  background: rgba(37, 99, 235, 0.14);
-  color: #1d4ed8;
+  background: #111827;
+  border: 1px solid #111827;
+  color: #FFFFFF;
+  text-shadow: var(--glass-text-halo-dark);
 }
 
 .admin-main {
   flex: 1;
   min-width: 0;
-  padding-bottom: 20px;
+  padding-bottom: 24px;
 }
 
 .admin-backdrop {
@@ -531,21 +579,22 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: 110;
   background: rgba(15, 23, 42, 0.24);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 @media (max-width: 960px) {
   .admin-shell {
-    padding: 10px;
+    padding: 12px;
   }
 
   .admin-sidebar {
     position: fixed;
-    top: 10px;
-    left: 10px;
-    bottom: 10px;
+    top: 12px;
+    left: 12px;
+    bottom: 12px;
     min-height: auto;
+    background: rgba(255, 255, 255, 0.95);
     transform: translateX(-115%);
     transition: transform 0.24s ease;
   }

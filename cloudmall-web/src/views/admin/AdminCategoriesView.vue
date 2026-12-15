@@ -1,25 +1,35 @@
 <template>
   <section class="admin-page" aria-labelledby="admin-categories-heading">
     <!-- 顶部玻璃标题栏 -->
-    <header class="glass-header-bar page-header">
-      <div class="header-main">
-        <div class="header-title-row">
-          <h1 id="admin-categories-heading" class="page-title">商品分类管理</h1>
-          <span class="glass-pill count-pill">共 {{ categories.length }} 个分类</span>
-          <span class="glass-pill stat-pill stat-pill--ok">启用 {{ enabledCount }}</span>
-          <span v-if="disabledCount > 0" class="glass-pill stat-pill stat-pill--off">
-            停用 {{ disabledCount }}
-          </span>
+    <header class="glass-panel page-header">
+      <div class="header-leading">
+        <div class="glass-icon-box page-icon-box page-icon-box--categories" aria-hidden="true">
+          <el-icon :size="20"><Grid /></el-icon>
         </div>
-        <p class="page-subtitle">
-          维护商城前台与后台的商品类目层级、展示排序权重及启停状态
-        </p>
+        <div class="header-main">
+          <div class="header-title-row">
+            <h1 id="admin-categories-heading" class="page-title">商品分类管理</h1>
+            <span class="glass-pill count-pill">共 {{ categories.length }} 个分类</span>
+            <span class="glass-pill stat-pill stat-pill--ok">启用 {{ enabledCount }}</span>
+            <span v-if="disabledCount > 0" class="glass-pill stat-pill stat-pill--off">
+              停用 {{ disabledCount }}
+            </span>
+          </div>
+          <p class="page-subtitle">
+            维护商城前台与后台的商品类目层级、展示排序权重及启停状态
+          </p>
+        </div>
       </div>
       <div class="header-actions">
         <el-button :icon="Refresh" :loading="loading" @click="fetchCategories">
           刷新
         </el-button>
-        <el-button type="primary" :icon="Plus" @click="openCreateDialog">
+        <el-button
+          type="primary"
+          class="obsidian-cta-btn"
+          :icon="Plus"
+          @click="openCreateDialog"
+        >
           新增分类
         </el-button>
       </div>
@@ -37,7 +47,7 @@
         >
           <el-table-column prop="id" label="ID" width="88" align="center">
             <template #default="{ row }">
-              <span class="mono-num">#{{ row.id }}</span>
+              <span class="mono-num id-text">#{{ row.id }}</span>
             </template>
           </el-table-column>
 
@@ -75,14 +85,13 @@
           <el-table-column prop="status" label="状态" width="180" align="center">
             <template #default="{ row }">
               <div class="status-cell">
-                <el-tag
-                  :type="row.status === 1 ? 'success' : 'info'"
-                  effect="light"
-                  round
-                  size="small"
+                <span
+                  class="status-badge"
+                  :class="row.status === 1 ? 'status-badge--ok' : 'status-badge--off'"
                 >
-                  {{ row.status === 1 ? '已启用' : '已停用' }}
-                </el-tag>
+                  <span class="status-dot" aria-hidden="true" />
+                  <span>{{ row.status === 1 ? '已启用' : '已停用' }}</span>
+                </span>
                 <el-switch
                   v-model="row.status"
                   :active-value="1"
@@ -198,7 +207,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, Edit, Plus, Refresh } from '@element-plus/icons-vue'
+import { Delete, Edit, Grid, Plus, Refresh } from '@element-plus/icons-vue'
 import {
   adminCreateCategory,
   adminDeleteCategory,
@@ -404,7 +413,7 @@ onMounted(() => {
 .admin-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .page-header {
@@ -412,15 +421,23 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px;
-  padding: 18px 22px;
-  border-radius: 18px;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 24px;
+}
+
+.header-leading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
 }
 
 .header-main {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .header-title-row {
@@ -430,18 +447,30 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
+.glass-icon-box.page-icon-box {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.glass-icon-box.page-icon-box--categories {
+  color: #111827;
+}
+
 .page-title {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
-  letter-spacing: -0.01em;
+  color: var(--glass-text-primary, #111827);
+  letter-spacing: -0.025em;
 }
 
 .page-subtitle {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .header-actions {
@@ -450,12 +479,36 @@ onMounted(() => {
   gap: 10px;
 }
 
-.count-pill {
+.el-button.obsidian-cta-btn {
+  background: var(--glass-accent-gradient, linear-gradient(180deg, #1F2937 0%, #111827 100%));
+  border: 1px solid #111827;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 12px rgba(15, 23, 42, 0.16);
+}
+
+.el-button.obsidian-cta-btn:hover,
+.el-button.obsidian-cta-btn:focus-visible {
+  background: #030712;
+  border-color: #030712;
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 6px 16px rgba(15, 23, 42, 0.22);
+  transform: translateY(-1px);
+}
+
+.glass-pill.count-pill {
   min-block-size: auto;
   padding: 4px 12px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--glass-accent, #2563eb);
+  color: #374151;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   pointer-events: none;
 }
 
@@ -467,26 +520,30 @@ onMounted(() => {
   pointer-events: none;
 }
 
-.stat-pill--ok {
-  color: #059669;
+.glass-pill.stat-pill--ok {
+  color: #047857;
+  background: rgba(4, 120, 87, 0.08);
+  border-color: rgba(4, 120, 87, 0.20);
 }
 
-.stat-pill--off {
-  color: #64748b;
+.glass-pill.stat-pill--off {
+  color: #4B5563;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.10);
 }
 
 .table-panel {
-  padding: 16px 20px 18px;
-  border-radius: 20px;
+  padding: 18px 22px 20px;
+  border-radius: 24px;
 }
 
 .table-scroll {
   overflow-x: auto;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .table-scroll:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+  outline: 2px solid var(--glass-accent-blue, #1D4ED8);
   outline-offset: 2px;
 }
 
@@ -494,40 +551,46 @@ onMounted(() => {
   font-variant-numeric: tabular-nums;
 }
 
+.id-text {
+  color: var(--glass-text-muted, #6B7280);
+  font-weight: 600;
+}
+
 .category-name-cell {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
 .level-dot {
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 9999px;
   flex-shrink: 0;
 }
 
 .level-dot--root {
-  background: var(--glass-accent, #2563eb);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  background: #111827;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.10);
 }
 
 .level-dot--child {
-  background: #06b6d4;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.14);
+  background: #047857;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
 }
 
 .category-name {
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
 }
 
 .root-tag {
   font-size: 0.72rem;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(37, 99, 235, 0.1);
-  color: #1d4ed8;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #111827;
+  border: 1px solid #111827;
+  color: #FFFFFF;
   font-weight: 600;
 }
 
@@ -539,26 +602,31 @@ onMounted(() => {
 
 .parent-id {
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.78rem;
   font-weight: 600;
-  background: rgba(15, 23, 42, 0.05);
-  color: var(--glass-text-secondary, #475569);
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  color: #374151;
 }
 
 .parent-name {
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
-.sort-pill {
+.glass-pill.sort-pill {
   display: inline-flex;
   min-block-size: auto;
-  min-width: 38px;
-  padding: 2px 10px;
+  min-width: 40px;
+  padding: 3px 11px;
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  font-weight: 700;
+  color: #111827;
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
   pointer-events: none;
 }
 
@@ -566,6 +634,44 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.status-badge--ok {
+  color: #047857;
+  background: rgba(4, 120, 87, 0.08);
+  border-color: rgba(4, 120, 87, 0.20);
+}
+
+.status-badge--ok .status-dot {
+  background: #047857;
+}
+
+.status-badge--off {
+  color: #4B5563;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+
+.status-badge--off .status-dot {
+  background: #9CA3AF;
 }
 
 .row-actions {
@@ -581,8 +687,8 @@ onMounted(() => {
 .field-hint {
   margin: 6px 0 0;
   font-size: 0.78rem;
-  line-height: 1.4;
-  color: var(--glass-text-secondary, #475569);
+  line-height: 1.45;
+  color: var(--glass-text-muted, #6B7280);
 }
 
 .dialog-footer {

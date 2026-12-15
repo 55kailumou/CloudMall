@@ -1,203 +1,284 @@
 <template>
   <div class="glass-page-container home-page">
-    <!-- 顶部玻璃态 Hero 搜索面板 -->
-    <section class="glass-panel hero-panel" aria-labelledby="mall-hero-title">
-      <div class="hero-top">
-        <div>
-          <span class="glass-pill hero-kicker">CloudMall · 精选云端好物</span>
-          <h1 id="mall-hero-title" class="hero-title">发现品质好物，轻享冰川视界</h1>
-          <p class="hero-subtitle">支持关键词检索、价格区间过滤、分类胶囊切换与多维度排序</p>
+    <!-- 极简白瓷商务 Hero 首屏 -->
+    <section class="hero-stage" aria-labelledby="mall-hero-title">
+      <div class="hero-header">
+        <div class="hero-kicker-badge">
+          <span class="kicker-dot" aria-hidden="true" />
+          <span>CloudMall Enterprise · 微服务云购平台</span>
         </div>
-        <div class="hero-stat-chip" aria-live="polite">
-          <span class="stat-label">当前在售商品</span>
-          <strong class="stat-value">{{ total }}</strong>
+
+        <h1 id="mall-hero-title" class="hero-title">
+          <span class="hero-title-lead">纯粹视界，</span><span class="hero-title-accent">重塑云端精选购物体验</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          基于 Spring Cloud Alibaba 分布式微服务架构，实时汇聚品质好物、多维精准检索与全流程透明服务保障
+        </p>
+
+        <div class="hero-cta-row">
+          <button
+            type="button"
+            class="glass-btn-primary hero-cta-btn"
+            @click="scrollToCatalog"
+          >
+            <span>浏览全部商品</span>
+            <el-icon aria-hidden="true"><ArrowDown /></el-icon>
+          </button>
+
+          <router-link
+            :to="userStore.isLoggedIn ? '/profile' : '/login'"
+            class="glass-btn-secondary hero-cta-btn"
+          >
+            <el-icon aria-hidden="true">
+              <UserFilled v-if="userStore.isLoggedIn" />
+              <Key v-else />
+            </el-icon>
+            <span>{{ userStore.isLoggedIn ? '进入个人中心' : '登录体验账号' }}</span>
+          </router-link>
         </div>
       </div>
 
-      <div role="search" aria-label="商品搜索与筛选">
-        <form class="search-form" @submit.prevent="handleSearch">
-          <div class="search-field keyword-field">
-            <label for="mall-keyword" class="field-label">商品关键词</label>
-            <el-input
-              id="mall-keyword"
-              v-model.trim="query.keyword"
-              placeholder="搜索商品名称、副标题或卖点..."
-              clearable
-              size="large"
-              @clear="handleSearch"
-              @keydown.enter="onKeywordEnter"
-            >
-              <template #prefix>
-                <el-icon aria-hidden="true"><SearchIcon /></el-icon>
-              </template>
-            </el-input>
-          </div>
-
-          <div class="search-field price-field">
-            <label for="mall-min-price" class="field-label">价格区间（元）</label>
-            <div class="price-inputs">
-              <el-input
-                id="mall-min-price"
-                v-model="query.minPrice"
-                placeholder="最低价"
-                inputmode="decimal"
-                clearable
-                size="large"
-                aria-label="最低价格"
-              >
-                <template #prefix>¥</template>
-              </el-input>
-              <span class="price-sep" aria-hidden="true">—</span>
-              <el-input
-                id="mall-max-price"
-                v-model="query.maxPrice"
-                placeholder="最高价"
-                inputmode="decimal"
-                clearable
-                size="large"
-                aria-label="最高价格"
-              >
-                <template #prefix>¥</template>
-              </el-input>
-            </div>
-          </div>
-
-          <div class="search-field sort-field">
-            <label for="mall-sort" class="field-label">排序方式</label>
-            <el-select
-              id="mall-sort"
-              v-model="query.sort"
-              size="large"
-              class="sort-select"
-              @change="handleSearch"
-            >
-              <el-option label="综合推荐" value="default" />
-              <el-option label="销量优先" value="sales" />
-              <el-option label="价格升序" value="price_asc" />
-              <el-option label="价格降序" value="price_desc" />
-            </el-select>
-          </div>
-
-          <div class="search-actions">
-            <el-button type="primary" native-type="submit" size="large" :loading="loading">
-              <el-icon aria-hidden="true"><SearchIcon /></el-icon>
-              <span>筛选商品</span>
-            </el-button>
-            <el-button native-type="button" size="large" @click="handleReset">
-              重置
-            </el-button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- 横向玻璃分类胶囊条 -->
-    <nav class="category-bar" aria-label="商品分类筛选">
-      <button
-        type="button"
-        class="glass-pill category-pill"
-        :class="{ 'is-active': query.categoryId === null }"
-        :aria-pressed="query.categoryId === null"
-        @click="selectCategory(null)"
+      <!-- 大尺寸 Liquid Glass 液态玻璃检索与实时状态控制台 -->
+      <LiquidGlass
+        class="console-lg-shell"
+        :corner-radius="24"
+        :displacement-scale="48"
+        :aberration-intensity="1.6"
+        :blur-amount="3"
+        :elasticity="0.10"
+        :hover-scale="1.008"
       >
-        全部商品
-      </button>
-      <button
-        v-for="cat in categories"
-        :key="cat.id"
-        type="button"
-        class="glass-pill category-pill"
-        :class="{ 'is-active': query.categoryId === cat.id }"
-        :aria-pressed="query.categoryId === cat.id"
-        @click="selectCategory(cat.id)"
-      >
-        {{ cat.name }}
-      </button>
-    </nav>
-
-    <!-- 骨架屏加载态 -->
-    <section v-if="loading" class="product-grid" aria-label="正在加载商品列表">
-      <div v-for="n in 8" :key="n" class="glass-card skeleton-card">
-        <el-skeleton animated>
-          <template #template>
-            <el-skeleton-item variant="image" class="skeleton-img" />
-            <div class="skeleton-body">
-              <el-skeleton-item variant="h3" style="width: 72%; margin-bottom: 10px" />
-              <el-skeleton-item variant="text" style="width: 92%; margin-bottom: 16px" />
-              <div class="skeleton-footer">
-                <el-skeleton-item variant="text" style="width: 34%" />
-                <el-skeleton-item variant="text" style="width: 38%" />
+        <div class="console-panel-inner">
+          <!-- 3 枚极简白瓷指标卡 -->
+          <div class="floating-metrics" aria-label="平台实时概览">
+            <div class="metric-chip">
+              <span class="glass-icon-box glass-icon-box--cyan" aria-hidden="true">
+                <el-icon :size="20"><Goods /></el-icon>
+              </span>
+              <div class="metric-chip-copy">
+                <span class="metric-chip-label">当前在售商品</span>
+                <strong class="metric-chip-value" aria-live="polite">{{ total }} <small>件</small></strong>
               </div>
             </div>
-          </template>
-        </el-skeleton>
-      </div>
-    </section>
 
-    <!-- 空状态 -->
-    <section v-else-if="products.length === 0" class="glass-panel empty-panel">
-      <el-empty description="未找到符合条件的商品，试试调整关键词或价格区间吧">
-        <el-button type="primary" @click="handleReset">查看全部商品</el-button>
-      </el-empty>
-    </section>
-
-    <!-- 响应式商品玻璃卡片网格 -->
-    <section v-else class="product-grid" aria-label="商品列表">
-      <article v-for="item in products" :key="item.id" class="glass-card product-card">
-        <router-link :to="`/product/${item.id}`" class="product-link">
-          <div class="product-media">
-            <img
-              v-if="item.imageUrl && !brokenImageIds.has(item.id)"
-              :src="item.imageUrl"
-              :alt="item.name"
-              loading="lazy"
-              decoding="async"
-              class="product-img"
-              @error="markImageBroken(item.id)"
-            />
-            <div
-              v-else
-              class="product-img-fallback"
-              :style="{ background: getPlaceholderGradient(item.id) }"
-              aria-hidden="true"
-            >
-              <el-icon class="fallback-icon"><Goods /></el-icon>
-              <span class="fallback-name">{{ item.categoryName || 'CloudMall 甄选' }}</span>
+            <div class="metric-chip">
+              <span class="glass-icon-box glass-icon-box--indigo" aria-hidden="true">
+                <el-icon :size="20"><CollectionTag /></el-icon>
+              </span>
+              <div class="metric-chip-copy">
+                <span class="metric-chip-label">精选商品分类</span>
+                <strong class="metric-chip-value">{{ categories.length }} <small>个频道</small></strong>
+              </div>
             </div>
 
-            <span v-if="item.categoryName" class="category-badge">
-              {{ item.categoryName }}
-            </span>
-            <span v-if="(item.stock ?? 0) <= 0" class="stock-overlay-badge">
-              暂时缺货
-            </span>
+            <div class="metric-chip">
+              <span class="glass-icon-box glass-icon-box--emerald" aria-hidden="true">
+                <el-icon :size="20"><Connection /></el-icon>
+              </span>
+              <div class="metric-chip-copy">
+                <span class="metric-chip-label">网关 + 微服务集群</span>
+                <strong class="metric-chip-status">
+                  <span class="status-dot-live" aria-hidden="true" />
+                  实时在线
+                </strong>
+              </div>
+            </div>
           </div>
 
-          <div class="product-body">
-            <h2 class="product-name">{{ item.name }}</h2>
-            <p class="product-subtitle">{{ item.subtitle || '云端严选品质好物，支持售后保障' }}</p>
+          <div class="console-divider" aria-hidden="true" />
 
-            <div class="product-meta">
-              <div class="price-box">
-                <span class="price-symbol">¥</span>
-                <span class="price-num">{{ formatPrice(item.price) }}</span>
-              </div>
-              <div class="badge-group">
-                <span class="meta-pill">已售 {{ item.sales ?? 0 }}</span>
-                <span
-                  class="meta-pill"
-                  :class="{ 'is-low': (item.stock ?? 0) <= 5 }"
+          <!-- 集成商品搜索、价格区间与排序控件 -->
+          <div role="search" aria-label="商品搜索与筛选">
+            <form class="search-form" @submit.prevent="handleSearch">
+              <div class="search-field keyword-field">
+                <label for="mall-keyword" class="field-label">商品关键词</label>
+                <el-input
+                  id="mall-keyword"
+                  v-model.trim="query.keyword"
+                  placeholder="搜索商品名称、副标题或卖点..."
+                  clearable
+                  size="large"
+                  @clear="handleSearch"
+                  @keydown.enter="onKeywordEnter"
                 >
-                  库存 {{ item.stock ?? 0 }}
-                </span>
+                  <template #prefix>
+                    <el-icon aria-hidden="true"><SearchIcon /></el-icon>
+                  </template>
+                </el-input>
               </div>
-            </div>
+
+              <div class="search-field price-field">
+                <label for="mall-min-price" class="field-label">价格区间（元）</label>
+                <div class="price-inputs">
+                  <el-input
+                    id="mall-min-price"
+                    v-model="query.minPrice"
+                    placeholder="最低价"
+                    inputmode="decimal"
+                    clearable
+                    size="large"
+                    aria-label="最低价格"
+                  >
+                    <template #prefix>¥</template>
+                  </el-input>
+                  <span class="price-sep" aria-hidden="true">—</span>
+                  <el-input
+                    id="mall-max-price"
+                    v-model="query.maxPrice"
+                    placeholder="最高价"
+                    inputmode="decimal"
+                    clearable
+                    size="large"
+                    aria-label="最高价格"
+                  >
+                    <template #prefix>¥</template>
+                  </el-input>
+                </div>
+              </div>
+
+              <div class="search-field sort-field">
+                <label for="mall-sort" class="field-label">排序方式</label>
+                <el-select
+                  id="mall-sort"
+                  v-model="query.sort"
+                  size="large"
+                  class="sort-select"
+                  @change="handleSearch"
+                >
+                  <el-option label="综合推荐" value="default" />
+                  <el-option label="销量优先" value="sales" />
+                  <el-option label="价格升序" value="price_asc" />
+                  <el-option label="价格降序" value="price_desc" />
+                </el-select>
+              </div>
+
+              <div class="search-actions">
+                <el-button type="primary" native-type="submit" size="large" :loading="loading">
+                  <el-icon aria-hidden="true"><SearchIcon /></el-icon>
+                  <span>筛选商品</span>
+                </el-button>
+                <el-button native-type="button" size="large" @click="handleReset">
+                  重置
+                </el-button>
+              </div>
+            </form>
           </div>
-        </router-link>
-      </article>
+        </div>
+      </LiquidGlass>
     </section>
 
-    <!-- 底部玻璃分页栏 -->
+    <!-- 精选商品区锚点与横向极简黑白分类胶囊条 -->
+    <section id="mall-catalog" class="catalog-section" aria-label="商品精选与分类">
+      <nav class="category-bar" aria-label="商品分类筛选">
+        <button
+          type="button"
+          class="glass-pill category-pill"
+          :class="{ 'is-active': query.categoryId === null }"
+          :aria-pressed="query.categoryId === null"
+          @click="selectCategory(null)"
+        >
+          全部商品
+        </button>
+        <button
+          v-for="cat in categories"
+          :key="cat.id"
+          type="button"
+          class="glass-pill category-pill"
+          :class="{ 'is-active': query.categoryId === cat.id }"
+          :aria-pressed="query.categoryId === cat.id"
+          @click="selectCategory(cat.id)"
+        >
+          {{ cat.name }}
+        </button>
+      </nav>
+
+      <!-- 骨架屏加载态 -->
+      <div v-if="loading" class="product-grid" aria-label="正在加载商品列表">
+        <div v-for="n in 8" :key="n" class="glass-card skeleton-card">
+          <el-skeleton animated>
+            <template #template>
+              <el-skeleton-item variant="image" class="skeleton-img" />
+              <div class="skeleton-body">
+                <el-skeleton-item variant="h3" style="width: 72%; margin-bottom: 10px" />
+                <el-skeleton-item variant="text" style="width: 92%; margin-bottom: 16px" />
+                <div class="skeleton-footer">
+                  <el-skeleton-item variant="text" style="width: 34%" />
+                  <el-skeleton-item variant="text" style="width: 38%" />
+                </div>
+              </div>
+            </template>
+          </el-skeleton>
+        </div>
+      </div>
+
+      <!-- 空状态 -->
+      <div v-else-if="products.length === 0" class="glass-panel empty-panel">
+        <el-empty description="未找到符合条件的商品，试试调整关键词或价格区间吧">
+          <el-button type="primary" @click="handleReset">查看全部商品</el-button>
+        </el-empty>
+      </div>
+
+      <!-- 响应式白瓷玻璃商品卡片网格 -->
+      <div v-else class="product-grid" aria-label="商品列表">
+        <article v-for="item in products" :key="item.id" class="glass-card product-card">
+          <router-link :to="`/product/${item.id}`" class="product-link">
+            <div class="product-media">
+              <img
+                v-if="item.imageUrl && !brokenImageIds.has(item.id)"
+                :src="item.imageUrl"
+                :alt="item.name"
+                loading="eager"
+                decoding="async"
+                class="product-img"
+                @error="markImageBroken(item.id)"
+              />
+              <div
+                v-else
+                class="product-img-fallback"
+                :style="{ background: getPlaceholderGradient(item.id) }"
+                aria-hidden="true"
+              >
+                <span class="glass-icon-box glass-icon-box--neutral fallback-icon-box">
+                  <el-icon :size="22"><Goods /></el-icon>
+                </span>
+                <span class="fallback-name">{{ item.categoryName || 'CloudMall 甄选' }}</span>
+              </div>
+
+              <span v-if="item.categoryName" class="category-badge">
+                {{ item.categoryName }}
+              </span>
+              <span v-if="(item.stock ?? 0) <= 0" class="stock-overlay-badge">
+                暂时缺货
+              </span>
+            </div>
+
+            <div class="product-body">
+              <h2 class="product-name">{{ item.name }}</h2>
+              <p class="product-subtitle">{{ item.subtitle || '云端严选品质好物，支持售后保障' }}</p>
+
+              <div class="product-meta">
+                <div class="price-box">
+                  <span class="price-symbol">¥</span>
+                  <span class="price-num">{{ formatPrice(item.price) }}</span>
+                </div>
+                <div class="badge-group">
+                  <span class="meta-pill">已售 {{ item.sales ?? 0 }}</span>
+                  <span
+                    class="meta-pill stock-pill"
+                    :class="{ 'is-low': (item.stock ?? 0) <= 5 }"
+                  >
+                    库存 {{ item.stock ?? 0 }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </router-link>
+        </article>
+      </div>
+    </section>
+
+    <!-- 底部白瓷玻璃分页栏 -->
     <div v-if="total > 0" class="glass-panel pagination-panel">
       <el-pagination
         v-model:current-page="query.pageNum"
@@ -216,8 +297,20 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Goods, Search as SearchIcon } from '@element-plus/icons-vue'
+import {
+  ArrowDown,
+  CollectionTag,
+  Connection,
+  Goods,
+  Key,
+  Search as SearchIcon,
+  UserFilled
+} from '@element-plus/icons-vue'
+import LiquidGlass from '@/components/LiquidGlass.vue'
 import { listCategories, searchProducts } from '@/api/product'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
 
 const categories = ref([])
 const products = ref([])
@@ -236,10 +329,10 @@ const query = reactive({
 })
 
 const placeholderGradients = [
-  'linear-gradient(135deg, #dbeafe 0%, #cffafe 55%, #e0e7ff 100%)',
-  'linear-gradient(135deg, #e0f2fe 0%, #d1fae5 55%, #e0e7ff 100%)',
-  'linear-gradient(135deg, #ede9fe 0%, #dbeafe 55%, #ccfbf1 100%)',
-  'linear-gradient(135deg, #cffafe 0%, #e0f2fe 55%, #fae8ff 100%)'
+  'linear-gradient(145deg, #F8FAFC 0%, #EEF2F6 100%)',
+  'linear-gradient(145deg, #F9FAFB 0%, #E5E7EB 100%)',
+  'linear-gradient(145deg, #F4F6F9 0%, #E2E8F0 100%)',
+  'linear-gradient(145deg, #FAFAFB 0%, #EBEFF4 100%)'
 ]
 
 const getPlaceholderGradient = (id) => {
@@ -249,6 +342,13 @@ const getPlaceholderGradient = (id) => {
 
 const markImageBroken = (id) => {
   brokenImageIds.add(id)
+}
+
+const scrollToCatalog = () => {
+  const target = document.getElementById('mall-catalog')
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 }
 
 const formatPrice = (val) => {
@@ -354,87 +454,228 @@ onMounted(() => {
 .home-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 32px;
+  padding-block-start: 12px;
 }
 
-.hero-panel {
-  padding: 26px 28px;
-  border-radius: 24px;
-}
-
-.hero-top {
+/* ==================== 极简白瓷商务 Hero 首屏 ==================== */
+.hero-stage {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin-block-end: 20px;
+  flex-direction: column;
+  gap: 28px;
 }
 
-.hero-kicker {
+.hero-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  max-inline-size: 980px;
+  margin-inline: auto;
+  padding-block: 16px 4px;
+}
+
+.hero-kicker-badge {
   display: inline-flex;
   align-items: center;
-  padding: 5px 14px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--glass-accent, #2563eb);
-  margin-block-end: 10px;
+  gap: 9px;
+  padding: 7px 18px;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--glass-text-secondary, #475569);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.16) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(6px) saturate(165%);
+  backdrop-filter: blur(6px) saturate(165%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
+    inset -1px -1.5px 3px rgba(15, 23, 42, 0.08),
+    0 6px 18px -6px rgba(15, 23, 42, 0.10);
+  text-shadow: var(--glass-text-halo);
+}
+
+.kicker-dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 9999px;
+  background: #111827;
 }
 
 .hero-title {
   margin: 0;
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  font-weight: 800;
-  color: var(--glass-text-primary, #0f172a);
-  letter-spacing: -0.02em;
+  font-size: clamp(2.1rem, 3.5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--glass-text-primary, #111827);
+}
+
+.hero-title-lead {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--glass-text-primary, #111827);
+}
+
+.hero-title-accent {
+  display: inline-block;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #111827 0%, #4B5563 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hero-subtitle {
-  margin: 6px 0 0;
-  font-size: 0.9375rem;
-  color: var(--glass-text-secondary, #475569);
+  margin: 0;
+  max-inline-size: 640px;
+  font-size: clamp(0.95rem, 1.3vw, 1.0625rem);
+  line-height: 1.7;
+  color: var(--glass-text-secondary, #4B5563);
 }
 
-.hero-stat-chip {
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-block-start: 6px;
+}
+
+.hero-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 46px;
+  padding: 0 26px;
+  border-radius: 9999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ==================== Liquid Glass 检索与状态控制台 ==================== */
+.console-lg-shell {
+  display: block;
+  inline-size: 100%;
+}
+
+.console-panel-inner {
+  padding: 26px 28px 28px;
+}
+
+.floating-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.metric-chip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.18) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
+    inset -1px -1.5px 3px rgba(15, 23, 42, 0.08),
+    0 6px 18px -6px rgba(15, 23, 42, 0.08);
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 300ms ease,
+    box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.metric-chip:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.28) 100%);
+  box-shadow:
+    inset 0 2px 3px #FFFFFF,
+    inset -1px -1.5px 3px rgba(15, 23, 42, 0.10),
+    0 12px 26px -8px rgba(15, 23, 42, 0.13);
+}
+
+.metric-chip:active {
+  transform: scale(0.99);
+}
+
+.metric-chip-copy {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  padding: 10px 18px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
+  gap: 2px;
+  min-inline-size: 0;
 }
 
-.stat-label {
+.metric-chip-label {
   font-size: 0.75rem;
-  color: var(--glass-text-secondary, #475569);
+  font-weight: 500;
+  color: var(--glass-text-muted, #6B7280);
 }
 
-.stat-value {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--glass-accent, #2563eb);
+.metric-chip-value {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-text-primary, #111827);
+}
+
+.metric-chip-value small {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--glass-text-secondary, #4B5563);
+}
+
+.metric-chip-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #047857;
+}
+
+.status-dot-live {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 9999px;
+  background: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+}
+
+.console-divider {
+  block-size: 1px;
+  margin-block: 22px;
+  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.09), transparent);
 }
 
 .search-form {
   display: grid;
   grid-template-columns: minmax(220px, 1.8fr) minmax(210px, 1.3fr) minmax(150px, 0.9fr) auto;
-  gap: 14px;
+  gap: 16px;
   align-items: end;
 }
 
 .search-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-inline-size: 0;
 }
 
 .field-label {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .price-inputs {
@@ -444,7 +685,7 @@ onMounted(() => {
 }
 
 .price-sep {
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-muted, #6B7280);
   flex-shrink: 0;
 }
 
@@ -458,50 +699,43 @@ onMounted(() => {
   align-items: center;
 }
 
+/* ==================== 分类栏与白瓷商品卡片网格 ==================== */
+.catalog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  scroll-margin-top: 96px;
+}
+
 .category-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
 }
 
 .category-pill {
-  padding: 9px 18px;
+  padding: 9px 20px;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
   cursor: pointer;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
-  background: var(--glass-bg, rgba(255, 255, 255, 0.64));
-  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.category-pill:hover {
-  transform: translateY(-1px);
-  background: var(--glass-bg-strong, rgba(255, 255, 255, 0.85));
-}
-
-.category-pill.is-active {
-  background: var(--glass-accent-gradient, linear-gradient(135deg, #2563eb 0%, #06b6d4 100%));
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.26);
 }
 
 .category-pill:focus-visible,
-.product-link:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+.product-link:focus-visible,
+.hero-cta-btn:focus-visible {
+  outline: 2px solid var(--glass-accent, #111827);
   outline-offset: 2px;
 }
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+  gap: 24px;
 }
 
 .product-card {
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: clip;
   display: flex;
   flex-direction: column;
@@ -520,7 +754,8 @@ onMounted(() => {
   aspect-ratio: 4 / 3;
   inline-size: 100%;
   overflow: clip;
-  background: rgba(241, 245, 249, 0.7);
+  background: #F1F5F9;
+  border-block-end: 1px solid rgba(15, 23, 42, 0.06);
 }
 
 .product-img {
@@ -528,7 +763,7 @@ onMounted(() => {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  transition: transform 0.35s ease;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .product-card:hover .product-img {
@@ -542,65 +777,66 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  color: #1e40af;
-  padding: 16px;
+  gap: 12px;
+  padding: 20px;
   text-align: center;
-}
-
-.fallback-icon {
-  font-size: 2.25rem;
-  opacity: 0.75;
 }
 
 .fallback-name {
   font-size: 0.875rem;
-  font-weight: 700;
-  opacity: 0.85;
+  font-weight: 600;
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .category-badge {
   position: absolute;
   inset-block-start: 12px;
   inset-inline-start: 12px;
-  padding: 4px 11px;
-  border-radius: 999px;
+  padding: 4px 12px;
+  border-radius: 9999px;
   font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  font-weight: 600;
+  color: var(--glass-text-primary, #0F172A);
+  text-shadow: var(--glass-text-halo);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.34) 100%);
+  -webkit-backdrop-filter: blur(6px) saturate(165%);
+  backdrop-filter: blur(6px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.95), 0 4px 12px -4px rgba(15, 23, 42, 0.14);
 }
 
 .stock-overlay-badge {
   position: absolute;
   inset-block-end: 12px;
   inset-inline-end: 12px;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 4px 12px;
+  border-radius: 9999px;
   font-size: 0.75rem;
-  font-weight: 700;
-  background: rgba(225, 29, 72, 0.88);
-  color: #ffffff;
+  font-weight: 600;
+  background: rgba(185, 28, 28, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  text-shadow: var(--glass-text-halo-dark);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 .product-body {
-  padding: 16px 18px 18px;
+  padding: 18px 20px 20px;
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 8px;
+  gap: 10px;
   min-inline-size: 0;
 }
 
 .product-name {
   margin: 0;
-  font-size: 1.03125rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.4;
-  color: var(--glass-text-primary, #0f172a);
+  letter-spacing: -0.02em;
+  color: var(--glass-text-primary, #111827);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -611,8 +847,8 @@ onMounted(() => {
 .product-subtitle {
   margin: 0;
   font-size: 0.8125rem;
-  line-height: 1.45;
-  color: var(--glass-text-secondary, #475569);
+  line-height: 1.55;
+  color: var(--glass-text-secondary, #4B5563);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -628,13 +864,14 @@ onMounted(() => {
   justify-content: space-between;
   gap: 8px;
   margin-block-start: 6px;
-  padding-block-start: 10px;
-  border-block-start: 1px solid rgba(148, 163, 184, 0.22);
+  padding-block-start: 12px;
+  border-block-start: 1px solid rgba(15, 23, 42, 0.07);
 }
 
 .price-box {
-  color: var(--glass-price, #e11d48);
+  color: var(--glass-price, #111827);
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: baseline;
   gap: 2px;
@@ -642,11 +879,12 @@ onMounted(() => {
 
 .price-symbol {
   font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .price-num {
-  font-size: 1.3125rem;
-  letter-spacing: -0.02em;
+  font-size: 1.375rem;
+  letter-spacing: -0.025em;
 }
 
 .badge-group {
@@ -656,23 +894,30 @@ onMounted(() => {
 }
 
 .meta-pill {
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--glass-text-secondary, #475569);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-text-secondary, #4B5563);
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.08);
 }
 
-.meta-pill.is-low {
-  color: #b45309;
-  background: rgba(254, 243, 199, 0.78);
-  border-color: rgba(245, 158, 11, 0.35);
+.meta-pill.stock-pill {
+  color: #374151;
+  background: rgba(255, 255, 255, 0.76);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+
+.meta-pill.stock-pill.is-low {
+  color: #92400E;
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(180, 83, 9, 0.22);
 }
 
 .skeleton-card {
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: clip;
 }
 
@@ -682,7 +927,7 @@ onMounted(() => {
 }
 
 .skeleton-body {
-  padding: 16px;
+  padding: 18px;
 }
 
 .skeleton-footer {
@@ -692,18 +937,23 @@ onMounted(() => {
 }
 
 .empty-panel {
-  padding: 48px 24px;
-  border-radius: 22px;
+  padding: 52px 24px;
+  border-radius: 24px;
 }
 
 .pagination-panel {
-  padding: 16px 20px;
-  border-radius: 18px;
+  padding: 18px 22px;
+  border-radius: 24px;
   display: flex;
   justify-content: center;
 }
 
 @media (max-width: 960px) {
+  .floating-metrics {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
   .search-form {
     grid-template-columns: 1fr 1fr;
   }
@@ -715,7 +965,12 @@ onMounted(() => {
 }
 
 @media (max-width: 600px) {
-  .hero-panel {
+  .hero-title-lead,
+  .hero-title-accent {
+    white-space: normal;
+  }
+
+  .console-panel-inner {
     padding: 20px 16px;
   }
 
@@ -733,7 +988,7 @@ onMounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .category-pill,
+  .metric-chip,
   .product-img {
     transition: none;
   }

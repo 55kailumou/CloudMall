@@ -1,20 +1,26 @@
 <template>
   <div class="glass-page-container tickets-page">
-    <!-- 顶部玻璃标题条 -->
+    <!-- 白瓷商务顶栏 -->
     <header class="glass-panel page-header">
-      <div>
-        <h1 class="page-title">我的客服工单</h1>
-        <p class="page-subtitle">
-          全流程透明跟踪：待处理 → 处理中 → 已解决 → 已关闭（共 {{ total }} 条记录）
-        </p>
+      <div class="header-title-group">
+        <span class="glass-icon-box glass-icon-box--indigo" aria-hidden="true">
+          <el-icon :size="20"><Service /></el-icon>
+        </span>
+        <div>
+          <h1 class="page-title">我的客服工单</h1>
+          <p class="page-subtitle">
+            全流程透明跟踪：待处理 → 处理中 → 已解决 → 已关闭（共 <strong>{{ total }}</strong> 条记录）
+          </p>
+        </div>
       </div>
-      <el-button type="primary" size="large" @click="openCreateDialog()">
+
+      <el-button type="primary" size="large" class="glass-btn-primary" @click="openCreateDialog()">
         <el-icon aria-hidden="true"><Plus /></el-icon>
         <span>提交新工单</span>
       </el-button>
     </header>
 
-    <!-- 状态玻璃胶囊筛选条 -->
+    <!-- 极简黑白状态胶囊筛选条 -->
     <nav class="status-filter-bar" aria-label="工单状态筛选">
       <button
         v-for="tab in statusOptions"
@@ -42,13 +48,13 @@
       </el-empty>
     </section>
 
-    <!-- 工单列表 -->
+    <!-- 白瓷工单卡片列表（gap: 20px） -->
     <section v-else class="ticket-list" aria-label="我的工单列表">
       <article v-for="item in tickets" :key="item.id" class="glass-card ticket-card">
         <div class="ticket-main">
           <div class="ticket-top-row">
             <span class="ticket-no">{{ item.ticketNo }}</span>
-            <el-tag :type="getTypeTag(item.type)" effect="light" round size="small">
+            <el-tag :type="getTypeTag(item.type)" round size="small">
               {{ item.type }}
             </el-tag>
             <span class="status-capsule" :class="getStatusClass(item.status)">
@@ -75,7 +81,7 @@
         </div>
 
         <div class="ticket-actions">
-          <el-button @click="openDetailDrawer(item)">
+          <el-button class="glass-btn-secondary" @click="openDetailDrawer(item)">
             <el-icon aria-hidden="true"><View /></el-icon>
             查看详情
           </el-button>
@@ -92,7 +98,7 @@
       </article>
     </section>
 
-    <!-- 底部玻璃分页 -->
+    <!-- 底部白瓷玻璃分页 -->
     <div v-if="total > 0" class="glass-panel pagination-panel">
       <el-pagination
         v-model:current-page="query.pageNum"
@@ -106,7 +112,7 @@
       />
     </div>
 
-    <!-- 提交新工单玻璃弹窗 -->
+    <!-- 提交新工单白瓷玻璃弹窗 -->
     <el-dialog
       v-model="createDialogVisible"
       title="提交新客服工单"
@@ -171,7 +177,7 @@
       </template>
     </el-dialog>
 
-    <!-- 工单详情玻璃抽屉 -->
+    <!-- 纯净白瓷磨砂工单详情抽屉 -->
     <el-drawer
       v-model="drawerVisible"
       title="工单详情与处理进度"
@@ -186,7 +192,7 @@
         <div class="drawer-header-card">
           <div class="drawer-badges">
             <span class="ticket-no">{{ activeTicket.ticketNo }}</span>
-            <el-tag :type="getTypeTag(activeTicket.type)" effect="light" round size="small">
+            <el-tag :type="getTypeTag(activeTicket.type)" round size="small">
               {{ activeTicket.type }}
             </el-tag>
             <span class="status-capsule" :class="getStatusClass(activeTicket.status)">
@@ -200,13 +206,14 @@
           </div>
         </div>
 
-        <!-- 4步状态机进度条 -->
+        <!-- 清晰 4 步状态机进度条 -->
         <section class="progress-section" aria-label="工单处理进度">
           <h4 class="drawer-sec-title">状态流转进度</h4>
           <el-steps
             :active="getStepActive(activeTicket.status)"
             finish-status="success"
             align-center
+            class="business-steps"
           >
             <el-step title="待处理" description="已提交工单" />
             <el-step title="处理中" description="客服已受理" />
@@ -493,15 +500,21 @@ onMounted(() => {
 .tickets-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .page-header {
-  padding: 22px 26px;
-  border-radius: 22px;
+  padding: 24px 28px;
+  border-radius: 24px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-title-group {
+  display: flex;
   align-items: center;
   gap: 16px;
 }
@@ -509,100 +522,90 @@ onMounted(() => {
 .page-title {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--glass-text-primary, #0f172a);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .page-subtitle {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
+}
+
+.page-subtitle strong {
+  color: var(--glass-text-primary, #111827);
+  font-variant-numeric: tabular-nums;
 }
 
 .status-filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
 }
 
 .filter-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 18px;
+  gap: 8px;
+  padding: 9px 20px;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
-  background: var(--glass-bg, rgba(255, 255, 255, 0.66));
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
-}
-
-.filter-pill:hover {
-  transform: translateY(-1px);
-  background: var(--glass-bg-strong, rgba(255, 255, 255, 0.86));
-}
-
-.filter-pill.is-active {
-  background: var(--glass-accent-gradient, linear-gradient(135deg, #2563eb 0%, #06b6d4 100%));
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);
 }
 
 .filter-pill:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+  outline: 2px solid var(--glass-accent, #111827);
   outline-offset: 2px;
 }
 
 .status-dot {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 999px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 9999px;
 }
 
 .dot-pending {
-  background: #f59e0b;
+  background: #D97706;
 }
 
 .dot-processing {
-  background: #2563eb;
+  background: #1D4ED8;
 }
 
 .dot-resolved {
-  background: #10b981;
+  background: #059669;
 }
 
 .dot-closed {
-  background: #64748b;
+  background: #6B7280;
 }
 
 .filter-pill.is-active .status-dot {
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 .loading-panel,
 .empty-panel {
-  padding: 36px 24px;
-  border-radius: 22px;
+  padding: 40px 24px;
+  border-radius: 24px;
 }
 
 .ticket-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
 .ticket-card {
-  padding: 20px 24px;
-  border-radius: 20px;
+  padding: 22px 26px;
+  border-radius: 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .ticket-main {
@@ -623,46 +626,51 @@ onMounted(() => {
 .ticket-no {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--glass-text-secondary, #475569);
+  font-weight: 600;
+  color: #374151;
   padding: 3px 10px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.045);
+  border: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .status-capsule {
   padding: 3px 11px;
-  border-radius: 999px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .status-pending {
-  background: rgba(254, 243, 199, 0.88);
-  color: #b45309;
+  background: rgba(245, 158, 11, 0.09);
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  color: #92400E;
 }
 
 .status-processing {
-  background: rgba(219, 234, 254, 0.9);
-  color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.07);
+  border: 1px solid rgba(29, 78, 216, 0.20);
+  color: #1E40AF;
 }
 
 .status-resolved {
-  background: rgba(209, 250, 229, 0.9);
+  background: rgba(4, 120, 87, 0.08);
+  border: 1px solid rgba(4, 120, 87, 0.20);
   color: #047857;
 }
 
 .status-closed {
-  background: rgba(226, 232, 240, 0.85);
-  color: #475569;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  color: #4B5563;
 }
 
 .ticket-title {
   margin: 0;
   font-size: 1.0625rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
+  letter-spacing: -0.02em;
+  color: var(--glass-text-primary, #111827);
   word-break: break-word;
 }
 
@@ -671,7 +679,7 @@ onMounted(() => {
   flex-wrap: wrap;
   gap: 8px 18px;
   font-size: 0.8125rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .ticket-meta span {
@@ -688,12 +696,13 @@ onMounted(() => {
 }
 
 .pagination-panel {
-  padding: 16px 20px;
-  border-radius: 18px;
+  padding: 18px 22px;
+  border-radius: 24px;
   display: flex;
   justify-content: center;
 }
 
+/* ==================== 纯净白瓷磨砂工单详情抽屉 ==================== */
 .drawer-loading {
   padding: 16px 4px;
 }
@@ -705,10 +714,11 @@ onMounted(() => {
 }
 
 .drawer-header-card {
-  padding: 18px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.82));
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.86);
+  border: 1px solid var(--glass-border, rgba(15, 23, 42, 0.08));
+  box-shadow: inset 0 1px 0 #FFFFFF;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -724,8 +734,9 @@ onMounted(() => {
 .drawer-ticket-title {
   margin: 0;
   font-size: 1.125rem;
-  font-weight: 800;
-  color: var(--glass-text-primary, #0f172a);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .drawer-submeta {
@@ -733,22 +744,70 @@ onMounted(() => {
   flex-wrap: wrap;
   gap: 8px 16px;
   font-size: 0.8125rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .progress-section,
 .content-box {
-  padding: 18px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.86);
+  border: 1px solid var(--glass-border, rgba(15, 23, 42, 0.08));
+  box-shadow: inset 0 1px 0 #FFFFFF;
 }
 
 .drawer-sec-title {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-size: 0.9375rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
+}
+
+.business-steps :deep(.el-step__title) {
+  color: var(--glass-text-primary, #111827);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.business-steps :deep(.el-step__title.is-wait) {
+  color: var(--glass-text-muted, #6B7280);
+}
+
+.business-steps :deep(.el-step__title.is-process) {
+  color: var(--glass-text-primary, #111827);
+  font-weight: 700;
+}
+
+.business-steps :deep(.el-step__title.is-success) {
+  color: #047857;
+}
+
+.business-steps :deep(.el-step__description) {
+  color: var(--glass-text-muted, #6B7280);
+  font-size: 0.75rem;
+}
+
+.business-steps :deep(.el-step__line) {
+  background-color: rgba(15, 23, 42, 0.12);
+}
+
+.business-steps :deep(.el-step__icon) {
+  background: #FFFFFF;
+  border-color: rgba(15, 23, 42, 0.22);
+  color: #4B5563;
+}
+
+.business-steps :deep(.el-step__head.is-process .el-step__icon) {
+  border-color: #111827;
+  color: #111827;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+}
+
+.business-steps :deep(.el-step__head.is-success .el-step__icon) {
+  border-color: #047857;
+  color: #047857;
+  background: #FFFFFF;
 }
 
 .reply-head {
@@ -756,7 +815,7 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-block-end: 10px;
+  margin-block-end: 12px;
 }
 
 .reply-head .drawer-sec-title {
@@ -764,19 +823,20 @@ onMounted(() => {
 }
 
 .handler-pill {
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 3px 11px;
+  border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: rgba(37, 99, 235, 0.12);
-  color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.07);
+  border: 1px solid rgba(29, 78, 216, 0.18);
+  color: #1E40AF;
 }
 
 .content-text {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.75;
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
   white-space: pre-line;
   word-break: break-word;
 }
@@ -784,15 +844,15 @@ onMounted(() => {
 .content-placeholder {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-muted, #6B7280);
   font-style: italic;
 }
 
 .drawer-footer-action {
-  padding: 18px;
-  border-radius: 18px;
-  background: rgba(209, 250, 229, 0.56);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(4, 120, 87, 0.06);
+  border: 1px solid rgba(4, 120, 87, 0.20);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -801,8 +861,8 @@ onMounted(() => {
 .close-tip {
   margin: 0;
   font-size: 0.875rem;
-  color: #065f46;
-  line-height: 1.5;
+  color: #065F46;
+  line-height: 1.55;
 }
 
 .close-btn {
@@ -815,12 +875,6 @@ onMounted(() => {
   .page-header,
   .ticket-card {
     padding: 18px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .filter-pill {
-    transition: none;
   }
 }
 </style>

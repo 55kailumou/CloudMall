@@ -17,7 +17,7 @@
     </div>
 
     <!-- 骨架屏加载态 -->
-    <section v-if="loading" class="glass-panel detail-hero">
+    <section v-if="loading" class="glass-panel detail-skeleton">
       <el-skeleton animated :rows="8" />
     </section>
 
@@ -28,121 +28,154 @@
       </el-empty>
     </section>
 
-    <!-- 商品详情主体 -->
+    <!-- 商品详情主体：Liquid Glass 液态玻璃核心展示卡 -->
     <template v-else>
-      <section class="glass-panel detail-hero">
-        <div class="hero-media-col">
-          <div class="media-frame">
-            <img
-              v-if="product.imageUrl && !imageBroken"
-              :src="product.imageUrl"
-              :alt="product.name"
-              class="hero-img"
-              @error="imageBroken = true"
-            />
-            <div v-else class="hero-img-fallback" aria-hidden="true">
-              <el-icon class="fallback-icon"><Goods /></el-icon>
-              <span class="fallback-title">{{ product.name }}</span>
-              <span class="fallback-sub">{{ product.categoryName || 'CloudMall 甄选商品' }}</span>
+      <LiquidGlass
+        tag="section"
+        class="detail-hero-lg"
+        :corner-radius="24"
+        :displacement-scale="46"
+        :aberration-intensity="1.6"
+        :blur-amount="3"
+        :elasticity="0.08"
+        :hover-scale="1.008"
+      >
+        <div class="detail-hero-grid">
+          <div class="hero-media-col">
+            <div class="media-frame">
+              <img
+                v-if="product.imageUrl && !imageBroken"
+                :src="product.imageUrl"
+                :alt="product.name"
+                class="hero-img"
+                @error="imageBroken = true"
+              />
+              <div v-else class="hero-img-fallback" aria-hidden="true">
+                <span class="glass-icon-box glass-icon-box--neutral">
+                  <el-icon :size="24"><Goods /></el-icon>
+                </span>
+                <span class="fallback-title">{{ product.name }}</span>
+                <span class="fallback-sub">{{ product.categoryName || 'CloudMall 甄选商品' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-info-col">
+            <div class="info-tags">
+              <span v-if="product.categoryName" class="cat-business-tag">
+                {{ product.categoryName }}
+              </span>
+              <span
+                class="stock-status-pill"
+                :class="(product.stock ?? 0) > 0 ? 'is-available' : 'is-soldout'"
+              >
+                <span class="status-dot" aria-hidden="true" />
+                {{ (product.stock ?? 0) > 0 ? (product.statusDesc || '现货在售') : '暂时缺货' }}
+              </span>
+            </div>
+
+            <h1 class="detail-title">{{ product.name }}</h1>
+            <p class="detail-subtitle">{{ product.subtitle || '云端严选品质保障，微服务架构极速响应' }}</p>
+
+            <div class="price-banner">
+              <div class="price-label-group">
+                <span class="price-label">CloudMall 商城价</span>
+                <span class="sku-id-text">商品编号 #{{ product.id }}</span>
+              </div>
+              <div class="price-value">
+                <span class="price-currency">¥</span>
+                <span class="price-amount">{{ formatPrice(product.price) }}</span>
+              </div>
+            </div>
+
+            <!-- 库存 / 销量 / 服务保障 3 个带 44×44 白瓷玻璃图标方块的指标小卡 -->
+            <div class="metrics-strip">
+              <div class="glass-card metric-item">
+                <span class="glass-icon-box glass-icon-box--cyan" aria-hidden="true">
+                  <el-icon :size="20"><Box /></el-icon>
+                </span>
+                <div class="metric-copy">
+                  <span class="metric-label">实时库存</span>
+                  <strong class="metric-val" :class="{ 'is-empty': (product.stock ?? 0) <= 0 }">
+                    {{ product.stock ?? 0 }} 件
+                  </strong>
+                </div>
+              </div>
+
+              <div class="glass-card metric-item">
+                <span class="glass-icon-box glass-icon-box--indigo" aria-hidden="true">
+                  <el-icon :size="20"><TrendCharts /></el-icon>
+                </span>
+                <div class="metric-copy">
+                  <span class="metric-label">累计销量</span>
+                  <strong class="metric-val">{{ product.sales ?? 0 }} 件</strong>
+                </div>
+              </div>
+
+              <div class="glass-card metric-item">
+                <span class="glass-icon-box glass-icon-box--emerald" aria-hidden="true">
+                  <el-icon :size="20"><CircleCheck /></el-icon>
+                </span>
+                <div class="metric-copy">
+                  <span class="metric-label">服务保障</span>
+                  <strong class="metric-val">云仓直发</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 购买数量选择 -->
+            <div class="quantity-row">
+              <label for="buy-quantity" class="quantity-label">购买数量</label>
+              <el-input-number
+                id="buy-quantity"
+                v-model="quantity"
+                :min="1"
+                :max="Math.max(1, product.stock || 1)"
+                :disabled="!product.stock || product.stock <= 0"
+                size="large"
+              />
+              <span class="stock-hint">
+                {{ (product.stock ?? 0) > 0 ? `最多可选 ${product.stock} 件` : '当前暂无库存' }}
+              </span>
+            </div>
+
+            <!-- 操作按钮组 -->
+            <div class="action-buttons">
+              <el-button
+                type="primary"
+                size="large"
+                class="cta-btn glass-btn-primary"
+                :disabled="!product.stock || product.stock <= 0"
+                @click="handleTradePlaceholder('加入购物车')"
+              >
+                <el-icon aria-hidden="true"><ShoppingCart /></el-icon>
+                <span>加入购物车</span>
+              </el-button>
+
+              <el-button
+                size="large"
+                class="cta-btn glass-btn-secondary"
+                :disabled="!product.stock || product.stock <= 0"
+                @click="handleTradePlaceholder('立即结算')"
+              >
+                <el-icon aria-hidden="true"><Wallet /></el-icon>
+                <span>立即结算</span>
+              </el-button>
+            </div>
+
+            <div class="consult-bar">
+              <span class="consult-text">对商品规格、库存或配送有疑问？</span>
+              <router-link
+                :to="{ path: '/tickets', query: { consultProduct: product.name } }"
+                class="glass-pill consult-link"
+              >
+                <el-icon aria-hidden="true"><ChatDotRound /></el-icon>
+                <span>提交售前咨询工单</span>
+              </router-link>
             </div>
           </div>
         </div>
-
-        <div class="hero-info-col">
-          <div class="info-tags">
-            <span v-if="product.categoryName" class="glass-pill cat-tag">
-              {{ product.categoryName }}
-            </span>
-            <el-tag
-              :type="(product.stock ?? 0) > 0 ? 'success' : 'danger'"
-              effect="light"
-              round
-            >
-              {{ (product.stock ?? 0) > 0 ? (product.statusDesc || '现货在售') : '暂时缺货' }}
-            </el-tag>
-          </div>
-
-          <h1 class="detail-title">{{ product.name }}</h1>
-          <p class="detail-subtitle">{{ product.subtitle || '云端严选品质保障，微服务架构极速响应' }}</p>
-
-          <div class="price-banner">
-            <span class="price-label">CloudMall 商城价</span>
-            <div class="price-value">
-              <span class="price-currency">¥</span>
-              <span class="price-amount">{{ formatPrice(product.price) }}</span>
-            </div>
-          </div>
-
-          <!-- 库存 / 销量玻璃指标条 -->
-          <div class="metrics-strip">
-            <div class="glass-card metric-item">
-              <span class="metric-label">实时库存</span>
-              <strong class="metric-val" :class="{ 'is-empty': (product.stock ?? 0) <= 0 }">
-                {{ product.stock ?? 0 }} 件
-              </strong>
-            </div>
-            <div class="glass-card metric-item">
-              <span class="metric-label">累计销量</span>
-              <strong class="metric-val">{{ product.sales ?? 0 }} 件</strong>
-            </div>
-            <div class="glass-card metric-item">
-              <span class="metric-label">商品编号</span>
-              <strong class="metric-val">#{{ product.id }}</strong>
-            </div>
-          </div>
-
-          <!-- 购买数量选择 -->
-          <div class="quantity-row">
-            <label for="buy-quantity" class="quantity-label">购买数量</label>
-            <el-input-number
-              id="buy-quantity"
-              v-model="quantity"
-              :min="1"
-              :max="Math.max(1, product.stock || 1)"
-              :disabled="!product.stock || product.stock <= 0"
-              size="large"
-            />
-            <span class="stock-hint">
-              {{ (product.stock ?? 0) > 0 ? `最多可选 ${product.stock} 件` : '当前暂无库存' }}
-            </span>
-          </div>
-
-          <!-- 操作按钮组 -->
-          <div class="action-buttons">
-            <el-button
-              type="primary"
-              size="large"
-              class="cta-btn"
-              :disabled="!product.stock || product.stock <= 0"
-              @click="handleTradePlaceholder('加入购物车')"
-            >
-              <el-icon aria-hidden="true"><ShoppingCart /></el-icon>
-              <span>加入购物车</span>
-            </el-button>
-
-            <el-button
-              size="large"
-              class="cta-btn secondary-cta"
-              :disabled="!product.stock || product.stock <= 0"
-              @click="handleTradePlaceholder('立即结算')"
-            >
-              <el-icon aria-hidden="true"><Wallet /></el-icon>
-              <span>立即结算</span>
-            </el-button>
-          </div>
-
-          <div class="consult-bar">
-            <span class="consult-text">对商品规格、库存或配送有疑问？</span>
-            <router-link
-              :to="{ path: '/tickets', query: { consultProduct: product.name } }"
-              class="glass-pill consult-link"
-            >
-              <el-icon aria-hidden="true"><ChatDotRound /></el-icon>
-              <span>提交售前咨询工单</span>
-            </router-link>
-          </div>
-        </div>
-      </section>
+      </LiquidGlass>
 
       <!-- 商品详情描述 -->
       <section class="glass-panel description-panel" aria-labelledby="desc-heading">
@@ -153,16 +186,33 @@
 
         <div class="service-guarantees">
           <div class="glass-card guarantee-item">
-            <el-icon aria-hidden="true"><CircleCheck /></el-icon>
-            <span>CloudMall 品质严选</span>
+            <span class="glass-icon-box glass-icon-box--cyan" aria-hidden="true">
+              <el-icon :size="20"><CircleCheck /></el-icon>
+            </span>
+            <div class="guarantee-copy">
+              <strong>CloudMall 品质严选</strong>
+              <span>官方正品直供与严格质检</span>
+            </div>
           </div>
+
           <div class="glass-card guarantee-item">
-            <el-icon aria-hidden="true"><Van /></el-icon>
-            <span>多地云仓极速发货</span>
+            <span class="glass-icon-box glass-icon-box--indigo" aria-hidden="true">
+              <el-icon :size="20"><Van /></el-icon>
+            </span>
+            <div class="guarantee-copy">
+              <strong>多地云仓极速发货</strong>
+              <span>智能调度就近配送次日达</span>
+            </div>
           </div>
+
           <div class="glass-card guarantee-item">
-            <el-icon aria-hidden="true"><Service /></el-icon>
-            <span>专属工单全流程售后</span>
+            <span class="glass-icon-box glass-icon-box--emerald" aria-hidden="true">
+              <el-icon :size="20"><Service /></el-icon>
+            </span>
+            <div class="guarantee-copy">
+              <strong>专属工单全流程售后</strong>
+              <span>在线客服响应与状态透明追踪</span>
+            </div>
           </div>
         </div>
       </section>
@@ -176,14 +226,17 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   ArrowLeft,
+  Box,
   ChatDotRound,
   CircleCheck,
   Goods,
   Service,
   ShoppingCart,
+  TrendCharts,
   Van,
   Wallet
 } from '@element-plus/icons-vue'
+import LiquidGlass from '@/components/LiquidGlass.vue'
 import { getProductDetail } from '@/api/product'
 
 const route = useRoute()
@@ -239,7 +292,7 @@ onMounted(() => {
 .detail-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 28px;
 }
 
 .detail-topbar {
@@ -247,7 +300,7 @@ onMounted(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .back-btn {
@@ -255,24 +308,15 @@ onMounted(() => {
   align-items: center;
   gap: 6px;
   padding: 9px 18px;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
-  background: var(--glass-bg, rgba(255, 255, 255, 0.68));
-  color: var(--glass-text-primary, #0f172a);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.back-btn:hover {
-  transform: translateY(-1px);
-  color: var(--glass-accent, #2563eb);
 }
 
 .back-btn:focus-visible,
 .consult-link:focus-visible,
 .crumb-link:focus-visible {
-  outline: 2px solid var(--glass-accent, #2563eb);
+  outline: 2px solid var(--glass-accent, #111827);
   outline-offset: 2px;
 }
 
@@ -282,37 +326,52 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-muted, #6B7280);
 }
 
 .crumb-link {
-  color: var(--glass-accent, #2563eb);
+  color: var(--glass-text-secondary, #4B5563);
   text-decoration: none;
   font-weight: 500;
 }
 
+.crumb-link:hover {
+  color: var(--glass-text-primary, #111827);
+  text-decoration: underline;
+}
+
 .crumb-current {
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
   font-weight: 600;
 }
 
-.detail-hero {
-  padding: 28px;
+.detail-skeleton {
+  padding: 32px;
   border-radius: 24px;
+}
+
+.detail-hero-lg {
+  display: block;
+  inline-size: 100%;
+}
+
+.detail-hero-grid {
+  padding: 32px;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: 34px;
   align-items: start;
 }
 
 .media-frame {
+  position: relative;
   aspect-ratio: 4 / 3;
   inline-size: 100%;
-  border-radius: 20px;
+  border-radius: 18px;
   overflow: clip;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.82));
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 12px 28px rgba(31, 45, 90, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #F1F5F9;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 32px -12px rgba(15, 23, 42, 0.14);
 }
 
 .hero-img {
@@ -329,16 +388,11 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   padding: 24px;
   text-align: center;
-  background: linear-gradient(135deg, #dbeafe 0%, #cffafe 50%, #e0e7ff 100%);
-  color: #1e3a8a;
-}
-
-.fallback-icon {
-  font-size: 3.25rem;
-  opacity: 0.72;
+  background: linear-gradient(145deg, #F8FAFC 0%, #E5E7EB 100%);
+  color: var(--glass-text-primary, #111827);
 }
 
 .fallback-title {
@@ -348,13 +402,13 @@ onMounted(() => {
 
 .fallback-sub {
   font-size: 0.875rem;
-  opacity: 0.75;
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .hero-info-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   min-inline-size: 0;
 }
 
@@ -365,90 +419,150 @@ onMounted(() => {
   gap: 10px;
 }
 
-.cat-tag {
+.cat-business-tag {
   padding: 5px 14px;
+  border-radius: 9999px;
   font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--glass-accent, #2563eb);
+  font-weight: 600;
+  color: var(--glass-text-primary, #111827);
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+}
+
+.stock-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.stock-status-pill.is-available {
+  color: #047857;
+  background: rgba(4, 120, 87, 0.08);
+  border: 1px solid rgba(4, 120, 87, 0.20);
+}
+
+.stock-status-pill.is-soldout {
+  color: #B91C1C;
+  background: rgba(185, 28, 28, 0.08);
+  border: 1px solid rgba(185, 28, 28, 0.20);
+}
+
+.status-dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 9999px;
+  background: currentColor;
 }
 
 .detail-title {
   margin: 0;
-  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
-  font-weight: 800;
-  line-height: 1.3;
-  color: var(--glass-text-primary, #0f172a);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .detail-subtitle {
   margin: 0;
   font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--glass-text-secondary, #475569);
+  line-height: 1.65;
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .price-banner {
-  padding: 16px 20px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(255, 241, 242, 0.82) 0%, rgba(255, 255, 255, 0.74) 100%);
-  border: 1px solid rgba(251, 113, 133, 0.28);
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.20) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset -1px -1.5px 3px rgba(15, 23, 42, 0.08),
+    0 6px 18px -6px rgba(15, 23, 42, 0.07);
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
+}
+
+.price-label-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .price-label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #9f1239;
+  color: var(--glass-text-secondary, #4B5563);
+}
+
+.sku-id-text {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-text-muted, #6B7280);
 }
 
 .price-value {
-  color: var(--glass-price, #e11d48);
+  color: var(--glass-price, #111827);
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: baseline;
-  gap: 2px;
+  gap: 3px;
 }
 
 .price-currency {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
 }
 
 .price-amount {
-  font-size: 2rem;
-  letter-spacing: -0.02em;
+  font-size: 2.25rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .metrics-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .metric-item {
-  padding: 12px 14px;
-  border-radius: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.metric-copy {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  min-inline-size: 0;
 }
 
 .metric-label {
   font-size: 0.75rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-muted, #6B7280);
 }
 
 .metric-val {
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-text-primary, #111827);
+  white-space: nowrap;
 }
 
 .metric-val.is-empty {
-  color: var(--glass-price, #e11d48);
+  color: #B91C1C;
 }
 
 .quantity-row {
@@ -462,136 +576,135 @@ onMounted(() => {
 .quantity-label {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  color: var(--glass-text-primary, #111827);
 }
 
 .stock-hint {
   font-size: 0.8125rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-muted, #6B7280);
 }
 
 .action-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-block-start: 4px;
+  gap: 14px;
+  margin-block-start: 2px;
 }
 
 .cta-btn {
-  flex: 1 1 160px;
-  min-block-size: 46px;
+  flex: 1 1 170px;
+  min-block-size: 48px;
   border-radius: 14px;
   font-size: 0.9375rem;
   font-weight: 700;
 }
 
-.secondary-cta {
-  background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(37, 99, 235, 0.35);
-  color: var(--glass-accent, #2563eb);
-}
-
-.secondary-cta:hover {
-  background: rgba(255, 255, 255, 0.96);
-}
-
 .consult-bar {
   margin-block-start: 4px;
-  padding: 14px 16px;
+  padding: 14px 18px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.56);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.78));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.16) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.92);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .consult-text {
   font-size: 0.875rem;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .consult-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 7px 16px;
   text-decoration: none;
-  color: var(--glass-accent, #2563eb);
+  color: var(--glass-text-primary, #111827);
   font-size: 0.875rem;
   font-weight: 600;
 }
 
 .description-panel {
-  padding: 26px 28px;
+  padding: 28px 32px;
   border-radius: 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
 }
 
 .section-title {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--glass-text-primary, #0f172a);
+  letter-spacing: -0.025em;
+  color: var(--glass-text-primary, #111827);
 }
 
 .description-content {
   font-size: 0.9375rem;
   line-height: 1.85;
-  color: var(--glass-text-secondary, #475569);
+  color: var(--glass-text-secondary, #4B5563);
   white-space: pre-line;
 }
 
 .service-guarantees {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-  padding-block-start: 10px;
-  border-block-start: 1px solid rgba(148, 163, 184, 0.24);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 24px;
+  padding-block-start: 18px;
+  border-block-start: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .guarantee-item {
-  padding: 12px 16px;
-  border-radius: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--glass-text-primary, #0f172a);
+  gap: 14px;
 }
 
-.guarantee-item :deep(.el-icon) {
-  color: var(--glass-accent, #2563eb);
-  font-size: 1.125rem;
+.guarantee-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.guarantee-copy strong {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--glass-text-primary, #111827);
+}
+
+.guarantee-copy span {
+  font-size: 0.8125rem;
+  color: var(--glass-text-secondary, #4B5563);
 }
 
 .empty-panel {
-  padding: 48px 24px;
-  border-radius: 22px;
+  padding: 52px 24px;
+  border-radius: 24px;
 }
 
-@media (max-width: 860px) {
-  .detail-hero {
-    grid-template-columns: 1fr;
-    padding: 20px;
-    gap: 22px;
-  }
-}
-
-@media (max-width: 520px) {
+@media (max-width: 980px) {
   .metrics-strip {
     grid-template-columns: 1fr;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .back-btn {
-    transition: none;
+@media (max-width: 860px) {
+  .detail-hero-grid {
+    grid-template-columns: 1fr;
+    padding: 22px;
+    gap: 24px;
+  }
+
+  .description-panel {
+    padding: 22px;
   }
 }
 </style>
