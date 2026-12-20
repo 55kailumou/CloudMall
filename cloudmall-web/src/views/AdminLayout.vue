@@ -16,7 +16,7 @@
       aria-label="后台侧边栏"
     >
       <div class="sidebar-head">
-        <router-link to="/admin/products" class="admin-brand">
+        <router-link to="/admin/dashboard" class="admin-brand">
           <span class="admin-brand-mark" aria-hidden="true">
             <svg viewBox="0 0 28 28" width="19" height="19" fill="none">
               <path
@@ -60,21 +60,21 @@
           </li>
         </ul>
 
-        <p class="nav-group-label">交易与分析 · 成员 B 预留</p>
+        <p class="nav-group-label">交易与分析 · 成员 B</p>
         <ul class="nav-list">
-          <li v-for="item in memberBReservedMenus" :key="item.label">
-            <button
-              type="button"
-              class="admin-nav-item is-reserved"
-              aria-disabled="true"
-              @click="handleReservedModule(item.label)"
+          <li v-for="item in memberBMenus" :key="item.to">
+            <router-link
+              :to="item.to"
+              class="admin-nav-item"
+              :class="{ 'is-active': isMenuActive(item.to) }"
+              :aria-current="isMenuActive(item.to) ? 'page' : undefined"
+              @click="sidebarOpen = false"
             >
               <el-icon aria-hidden="true" :size="17">
                 <component :is="item.icon" />
               </el-icon>
               <span>{{ item.label }}</span>
-              <span class="nav-reserved-tag">预留</span>
-            </button>
+            </router-link>
           </li>
         </ul>
       </nav>
@@ -179,10 +179,10 @@ const memberAMenus = [
   { to: '/admin/tickets', label: '工单处理', icon: Service }
 ]
 
-const memberBReservedMenus = [
-  { label: '订单管理', icon: List },
-  { label: '优惠券管理', icon: Present },
-  { label: 'ECharts 数据看板', icon: DataAnalysis }
+const memberBMenus = [
+  { to: '/admin/dashboard', label: '数据看板', icon: DataAnalysis },
+  { to: '/admin/orders', label: '订单管理', icon: List },
+  { to: '/admin/coupons', label: '优惠券管理', icon: Present }
 ]
 
 const currentModuleTitle = computed(() => route.meta?.title || '控制台概览')
@@ -194,10 +194,6 @@ const adminInitial = computed(() => {
 
 function isMenuActive(path) {
   return route.path === path || route.path.startsWith(`${path}/`)
-}
-
-function handleReservedModule(label) {
-  ElMessage.info(`「${label}」为成员 B 微服务预留模块，联调接入中`)
 }
 
 function handleLogout() {
@@ -368,7 +364,7 @@ onBeforeUnmount(() => {
     box-shadow 300ms ease;
 }
 
-.admin-nav-item:hover:not(.is-active):not(.is-reserved) {
+.admin-nav-item:hover:not(.is-active) {
   background: rgba(255, 255, 255, 0.56);
   border-color: rgba(255, 255, 255, 0.78);
   color: #0F172A;
@@ -376,7 +372,7 @@ onBeforeUnmount(() => {
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.92), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
-.admin-nav-item:active:not(.is-reserved) {
+.admin-nav-item:active:not(.is-active) {
   transform: scale(0.98);
 }
 
@@ -390,29 +386,6 @@ onBeforeUnmount(() => {
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.22),
     0 8px 20px -6px rgba(15, 23, 42, 0.30);
-}
-
-.admin-nav-item.is-reserved {
-  color: #6B7280;
-  border: 1px dashed rgba(15, 23, 42, 0.12);
-  background: rgba(248, 250, 252, 0.55);
-}
-
-.admin-nav-item.is-reserved:hover {
-  color: #111827;
-  border-color: rgba(15, 23, 42, 0.24);
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.nav-reserved-tag {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background: rgba(15, 23, 42, 0.05);
-  border: 1px solid rgba(15, 23, 42, 0.09);
-  color: #6B7280;
 }
 
 .sidebar-foot {

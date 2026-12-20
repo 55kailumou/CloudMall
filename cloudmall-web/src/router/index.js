@@ -38,8 +38,31 @@ const routes = [
         name: 'tickets',
         component: () => import('@/views/user/MyTicketsView.vue'),
         meta: { requiresAuth: true, title: '我的工单' }
+      },
+      {
+        path: 'cart',
+        name: 'cart',
+        component: () => import('@/views/CartView.vue'),
+        meta: { requiresAuth: true, title: '购物车' }
+      },
+      {
+        path: 'checkout',
+        name: 'checkout',
+        component: () => import('@/views/CheckoutView.vue'),
+        meta: { requiresAuth: true, title: '结算确认' }
+      },
+      {
+        path: 'orders',
+        name: 'orders',
+        component: () => import('@/views/OrdersView.vue'),
+        meta: { requiresAuth: true, title: '我的订单' }
+      },
+      {
+        path: 'coupons',
+        name: 'coupons',
+        component: () => import('@/views/CouponsView.vue'),
+        meta: { requiresAuth: true, title: '优惠券中心' }
       }
-      // 成员 B 前台子路由预留：cart, checkout, orders, coupons
     ]
   },
   {
@@ -52,20 +75,26 @@ const routes = [
     path: '/admin',
     name: 'admin',
     component: AdminLayout,
-    redirect: '/admin/products',
+    redirect: '/admin/dashboard',
     meta: { requiresAuth: true, requiresAdmin: true },
     children: [
       {
-        path: 'users',
-        name: 'admin-users',
-        component: () => import('@/views/admin/AdminUsersView.vue'),
-        meta: { title: '用户管理' }
+        path: 'dashboard',
+        name: 'admin-dashboard',
+        component: () => import('@/views/admin/AdminDashboardView.vue'),
+        meta: { title: '数据看板' }
       },
       {
-        path: 'categories',
-        name: 'admin-categories',
-        component: () => import('@/views/admin/AdminCategoriesView.vue'),
-        meta: { title: '分类管理' }
+        path: 'orders',
+        name: 'admin-orders',
+        component: () => import('@/views/admin/AdminOrdersView.vue'),
+        meta: { title: '订单管理' }
+      },
+      {
+        path: 'coupons',
+        name: 'admin-coupons',
+        component: () => import('@/views/admin/AdminCouponsView.vue'),
+        meta: { title: '优惠券管理' }
       },
       {
         path: 'products',
@@ -74,12 +103,23 @@ const routes = [
         meta: { title: '商品管理' }
       },
       {
+        path: 'categories',
+        name: 'admin-categories',
+        component: () => import('@/views/admin/AdminCategoriesView.vue'),
+        meta: { title: '分类管理' }
+      },
+      {
+        path: 'users',
+        name: 'admin-users',
+        component: () => import('@/views/admin/AdminUsersView.vue'),
+        meta: { title: '用户管理' }
+      },
+      {
         path: 'tickets',
         name: 'admin-tickets',
         component: () => import('@/views/admin/AdminTicketsView.vue'),
         meta: { title: '工单处理' }
       }
-      // 成员 B 后台子路由预留：orders, coupons, dashboard
     ]
   },
   {
@@ -105,7 +145,7 @@ router.beforeEach((to) => {
   const requiresAdmin = to.matched.some((record) => record.meta?.requiresAdmin)
 
   if (to.path === '/login' && userStore.isLoggedIn) {
-    return '/'
+    return userStore.isAdmin ? '/admin/dashboard' : '/'
   }
 
   if (requiresAuth && !userStore.isLoggedIn) {

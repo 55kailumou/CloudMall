@@ -370,10 +370,13 @@ const fillDemoAccount = (username, password, roleLabel) => {
   ElMessage.info(`已填充${roleLabel}体验账号：${username}`)
 }
 
-const resolveRedirect = () => {
+const resolveRedirect = (user) => {
   const raw = route.query.redirect
   if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') && raw !== '/login') {
     return raw
+  }
+  if (user?.role === 'ADMIN') {
+    return '/admin/dashboard'
   }
   return '/'
 }
@@ -399,11 +402,11 @@ const handleLogin = async () => {
     }
     userStore.setAuth(token, user)
     if (user.role === 'ADMIN') {
-      ElMessage.success(`欢迎管理员 ${user.nickname || user.username}，可通过顶栏随时进入管理后台`)
+      ElMessage.success(`欢迎管理员 ${user.nickname || user.username}，已进入管理后台`)
     } else {
       ElMessage.success(`欢迎回来，${user.nickname || user.username}`)
     }
-    await router.replace(resolveRedirect())
+    await router.replace(resolveRedirect(user))
   } catch {
     // 错误已由 axios 响应拦截器统一提示
   } finally {
