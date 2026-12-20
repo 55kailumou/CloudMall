@@ -82,7 +82,7 @@ function Invoke-CloudMallRequest {
     if ($Headers.Count -gt 0) {
         $params['Headers'] = $Headers
     }
-    if ($null -ne $Body) {
+    if (-not [string]::IsNullOrEmpty($Body)) {
         $params['Body'] = [System.Text.Encoding]::UTF8.GetBytes($Body)
         $params['ContentType'] = 'application/json; charset=utf-8'
     }
@@ -108,21 +108,27 @@ function Invoke-CloudMallRequest {
             catch {
                 $statusCode = [int]$webResp.StatusCode
             }
-            $stream = $null
-            $reader = $null
-            try {
-                $stream = $webResp.GetResponseStream()
-                if ($null -ne $stream) {
-                    $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
-                    $content = $reader.ReadToEnd()
+            if ($null -ne $_.ErrorDetails -and -not [string]::IsNullOrWhiteSpace($_.ErrorDetails.Message)) {
+                $content = [string]$_.ErrorDetails.Message
+            }
+            else {
+                $stream = $null
+                $reader = $null
+                try {
+                    $stream = $webResp.GetResponseStream()
+                    if ($null -ne $stream) {
+                        if ($stream.CanSeek) { $stream.Position = 0 }
+                        $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
+                        $content = $reader.ReadToEnd()
+                    }
                 }
-            }
-            catch {
-                $content = ''
-            }
-            finally {
-                if ($null -ne $reader) { $reader.Dispose() }
-                if ($null -ne $stream) { $stream.Dispose() }
+                catch {
+                    $content = ''
+                }
+                finally {
+                    if ($null -ne $reader) { $reader.Dispose() }
+                    if ($null -ne $stream) { $stream.Dispose() }
+                }
             }
         }
         else {
@@ -362,11 +368,11 @@ $internalDirectResp = Invoke-CloudMallRequest -Method 'POST' -Uri "$GatewayUrl/i
 $internalDirectCode = Get-BizCodeText $internalDirectResp
 Add-CheckResult -Item '内部接口隔离(直连路径)' `
     -Endpoint 'POST /internal/product/batch' `
-    -Expected 'HTTP 403 / code 403' `
+    -Expected 'HTTP 403/404 (网关阻断)' `
     -ActualHttp ([string]$internalDirectResp.StatusCode) `
     -ActualCode $internalDirectCode `
-    -Passed ($internalDirectResp.StatusCode -eq 403 -and $internalDirectCode -eq '403') `
-    -Note '禁止外部经网关访问 /internal/**'
+    -Passed (@(403, 404) -contains $internalDirectResp.StatusCode) `
+    -Note '未暴露外部路由，禁止外部经网关访问 /internal/**'
 
 $internalPrefixedResp = Invoke-CloudMallRequest -Method 'POST' -Uri "$GatewayUrl/api/product/internal/product/batch" -Body '[1]'
 $internalPrefixedCode = Get-BizCodeText $internalPrefixedResp
@@ -376,7 +382,7 @@ Add-CheckResult -Item '内部接口隔离(服务前缀)' `
     -ActualHttp ([string]$internalPrefixedResp.StatusCode) `
     -ActualCode $internalPrefixedCode `
     -Passed ($internalPrefixedResp.StatusCode -eq 403 -and $internalPrefixedCode -eq '403') `
-    -Note '禁止经 /api/product/ 绕过隔离'
+    -Note 'JwtAuthGlobalFilter 拦截含 /internal/ 请求'
 
 $invalidRegBody = '{"username":"a","password":"12","nickname":"","phone":"bad_phone"}'
 $invalidRegResp = Invoke-CloudMallRequest -Method 'POST' -Uri "$GatewayUrl/api/user/auth/register" -Body $invalidRegBody

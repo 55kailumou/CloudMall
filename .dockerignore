@@ -1,0 +1,6 @@
+*
+!cloudmall-gateway/target/*.jar
+!cloudmall-user/target/*.jar
+!cloudmall-product/target/*.jar
+!cloudmall-order/target/*.jar
+!cloudmall-operation/target/*.jar
