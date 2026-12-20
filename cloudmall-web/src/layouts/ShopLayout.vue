@@ -42,22 +42,13 @@
                       <component :is="item.icon" />
                     </el-icon>
                     <span>{{ item.label }}</span>
-                  </router-link>
-                </li>
-                <li>
-                  <el-tooltip content="购物车与订单交易微服务由成员 B 联调接入中" placement="bottom">
-                    <button
-                      type="button"
-                      class="glass-pill shop-nav-reserved"
-                      @click="handleReservedClick"
+                    <span
+                      v-if="item.showCartBadge && cartCount > 0"
+                      class="cart-count-badge"
                     >
-                      <el-icon aria-hidden="true" :size="15">
-                        <ShoppingCart />
-                      </el-icon>
-                      <span>购物车 / 我的订单</span>
-                      <span class="reserved-badge">联调中</span>
-                    </button>
-                  </el-tooltip>
+                      {{ cartCount > 99 ? '99+' : cartCount }}
+                    </span>
+                  </router-link>
                 </li>
               </ul>
             </nav>
@@ -66,7 +57,7 @@
               <template v-if="userStore.isLoggedIn">
                 <router-link
                   v-if="userStore.isAdmin"
-                  to="/admin/products"
+                  to="/admin/dashboard"
                   class="glass-pill shop-admin-btn"
                 >
                   <el-icon aria-hidden="true" :size="15">
@@ -145,23 +136,17 @@
                   <component :is="item.icon" />
                 </el-icon>
                 <span>{{ item.label }}</span>
+                <span
+                  v-if="item.showCartBadge && cartCount > 0"
+                  class="cart-count-badge"
+                >
+                  {{ cartCount > 99 ? '99+' : cartCount }}
+                </span>
               </router-link>
-            </li>
-            <li>
-              <button
-                type="button"
-                class="glass-pill shop-mobile-link shop-nav-reserved"
-                @click="handleReservedClick"
-              >
-                <el-icon aria-hidden="true" :size="15">
-                  <ShoppingCart />
-                </el-icon>
-                <span>购物车 / 我的订单（成员 B 联调中）</span>
-              </button>
             </li>
             <li v-if="userStore.isLoggedIn && userStore.isAdmin">
               <router-link
-                to="/admin/products"
+                to="/admin/dashboard"
                 class="glass-pill shop-mobile-link shop-admin-btn"
                 @click="mobileMenuOpen = false"
               >
@@ -187,7 +172,7 @@
             <strong>CloudMall 云购</strong> · Spring Cloud Alibaba + Vue 3 液态玻璃简约商务微服务电商平台
           </p>
           <p class="shop-footer-meta">
-            成员 A：用户 / 认证 / 地址 / 工单 / 商品目录 · 成员 B：购物车 / 订单 / 优惠券（联调预留）
+            成员 A：用户 / 认证 / 地址 / 工单 / 商品目录 · 成员 B：购物车 / 订单 / 优惠券 / 数据看板
           </p>
         </div>
       </div>
@@ -196,11 +181,12 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   Close,
+  List,
   Location,
   Menu,
   Service,
@@ -208,18 +194,24 @@ import {
   Shop,
   ShoppingCart,
   SwitchButton,
+  Ticket,
   User
 } from '@element-plus/icons-vue'
 import LiquidGlass from '@/components/LiquidGlass.vue'
+import { cartApi } from '@/api/order'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const mobileMenuOpen = ref(false)
+const cartCount = ref(0)
 
 const navItems = [
   { to: '/', label: '商城首页', icon: Shop, matchPrefix: '/product/' },
+  { to: '/coupons', label: '领券中心', icon: Ticket },
+  { to: '/cart', label: '购物车', icon: ShoppingCart, showCartBadge: true },
+  { to: '/orders', label: '我的订单', icon: List },
   { to: '/profile', label: '个人中心', icon: User },
   { to: '/addresses', label: '地址簿', icon: Location },
   { to: '/tickets', label: '我的工单', icon: Service }
@@ -237,12 +229,22 @@ function isNavActive(item) {
   return route.path === item.to || route.path.startsWith(`${item.to}/`)
 }
 
-function handleReservedClick() {
-  ElMessage.info('购物车 / 我的订单模块正在由成员 B 联调中，敬请期待')
+async function loadCartCount() {
+  if (!userStore.isLoggedIn) {
+    cartCount.value = 0
+    return
+  }
+  try {
+    const res = await cartApi.count()
+    cartCount.value = Number(res.data || 0)
+  } catch {
+    cartCount.value = 0
+  }
 }
 
 function handleLogout() {
   userStore.logout()
+  cartCount.value = 0
   mobileMenuOpen.value = false
   ElMessage.success('已安全退出登录')
   if (route.matched.some((record) => record.meta?.requiresAuth)) {
@@ -254,8 +256,25 @@ watch(
   () => route.fullPath,
   () => {
     mobileMenuOpen.value = false
+    loadCartCount()
   }
 )
+
+watch(
+  () => userStore.isLoggedIn,
+  () => {
+    loadCartCount()
+  }
+)
+
+onMounted(() => {
+  loadCartCount()
+  window.addEventListener('cloudmall:cart-updated', loadCartCount)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('cloudmall:cart-updated', loadCartCount)
+})
 </script>
 
 <style scoped>
@@ -275,7 +294,7 @@ watch(
 
 .shop-header-inner {
   width: 100%;
-  max-width: 1152px;
+  max-width: 1260px;
   margin: 0 auto;
 }
 
@@ -426,40 +445,18 @@ watch(
   transform: scale(1.02);
 }
 
-.shop-nav-reserved {
-  padding: 6px 12px;
-  font-size: 13px;
-  color: #475569;
-  border: 1px dashed rgba(15, 23, 42, 0.16);
-  background: rgba(255, 255, 255, 0.26);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.shop-nav-reserved::before {
-  display: none;
-}
-
-.shop-nav-reserved:hover {
-  color: #0F172A;
-  border-color: rgba(15, 23, 42, 0.30);
-  background: rgba(255, 255, 255, 0.56);
-  transform: scale(1.02);
-}
-
-.shop-nav-reserved:active {
-  transform: scale(0.98);
-}
-
-.reserved-badge {
+.cart-count-badge {
   font-size: 11px;
-  font-weight: 600;
-  padding: 1px 7px;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 18px;
+  padding: 3px 6px;
   border-radius: 9999px;
-  background: rgba(15, 23, 42, 0.06);
-  border: 1px solid rgba(15, 23, 42, 0.10);
-  color: #4B5563;
+  background: #B91C1C;
+  color: #FFFFFF;
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .shop-actions {
@@ -686,7 +683,7 @@ watch(
   color: var(--glass-text-primary);
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1220px) {
   .shop-nav {
     display: none;
   }

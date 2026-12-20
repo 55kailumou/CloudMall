@@ -145,8 +145,9 @@
                 type="primary"
                 size="large"
                 class="cta-btn glass-btn-primary"
-                :disabled="!product.stock || product.stock <= 0"
-                @click="handleTradePlaceholder('加入购物车')"
+                :loading="addingCart"
+                :disabled="!product.stock || product.stock <= 0 || buyingNow"
+                @click="handleAddToCart"
               >
                 <el-icon aria-hidden="true"><ShoppingCart /></el-icon>
                 <span>加入购物车</span>
@@ -155,8 +156,9 @@
               <el-button
                 size="large"
                 class="cta-btn glass-btn-secondary"
-                :disabled="!product.stock || product.stock <= 0"
-                @click="handleTradePlaceholder('立即结算')"
+                :loading="buyingNow"
+                :disabled="!product.stock || product.stock <= 0 || addingCart"
+                @click="handleBuyNow"
               >
                 <el-icon aria-hidden="true"><Wallet /></el-icon>
                 <span>立即结算</span>
@@ -237,15 +239,20 @@ import {
   Wallet
 } from '@element-plus/icons-vue'
 import LiquidGlass from '@/components/LiquidGlass.vue'
+import { cartApi } from '@/api/order'
 import { getProductDetail } from '@/api/product'
+import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 const router = useRouter()
+const userStore = useUserStore()
 
 const loading = ref(false)
 const product = ref(null)
 const imageBroken = ref(false)
 const quantity = ref(1)
+const addingCart = ref(false)
+const buyingNow = ref(false)
 
 const formatPrice = (val) => {
   const num = Number(val)
@@ -272,8 +279,49 @@ const goBackToMall = () => {
   router.push('/')
 }
 
-const handleTradePlaceholder = (actionName) => {
-  ElMessage.info(`${actionName}（数量 ${quantity.value}）：购物车与下单交易由成员 B 微服务联调接入`)
+const handleAddToCart = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.info('请先登录后再加入购物车')
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (!product.value) return
+  addingCart.value = true
+  try {
+    await cartApi.add({ productId: product.value.id, quantity: quantity.value })
+    window.dispatchEvent(new CustomEvent('cloudmall:cart-updated'))
+    ElMessage.success('已加入购物车')
+  } catch {
+    // 错误已由 axios 响应拦截器统一提示
+  } finally {
+    addingCart.value = false
+  }
+}
+
+const handleBuyNow = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.info('请先登录后再结算')
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (!product.value) return
+  buyingNow.value = true
+  try {
+    await cartApi.add({ productId: product.value.id, quantity: quantity.value })
+    window.dispatchEvent(new CustomEvent('cloudmall:cart-updated'))
+    const listRes = await cartApi.list()
+    const items = Array.isArray(listRes.data) ? listRes.data : []
+    const matched = items.find((item) => Number(item.productId) === Number(product.value.id))
+    if (matched?.id) {
+      await router.push({ path: '/checkout', query: { cartItemIds: String(matched.id) } })
+    } else {
+      await router.push('/cart')
+    }
+  } catch {
+    // 错误已由 axios 响应拦截器统一提示
+  } finally {
+    buyingNow.value = false
+  }
 }
 
 watch(

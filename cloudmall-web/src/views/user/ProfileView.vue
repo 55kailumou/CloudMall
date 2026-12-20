@@ -157,77 +157,89 @@
             </article>
           </router-link>
 
-          <article class="glass-card stat-card">
-            <span class="glass-icon-box glass-icon-box--amber stat-icon-left" aria-hidden="true">
-              <el-icon :size="20"><Wallet /></el-icon>
-            </span>
-            <div class="stat-content">
-              <div class="stat-top">
-                <span class="stat-name">待支付订单</span>
-                <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
-                  {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
-                </span>
+          <router-link to="/orders" class="stat-link-wrap">
+            <article class="glass-card stat-card is-interactive">
+              <span class="glass-icon-box glass-icon-box--amber stat-icon-left" aria-hidden="true">
+                <el-icon :size="20"><Wallet /></el-icon>
+              </span>
+              <div class="stat-content">
+                <div class="stat-top">
+                  <span class="stat-name">待支付订单</span>
+                  <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
+                    {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
+                  </span>
+                </div>
+                <div class="stat-number">{{ overview.unpaidOrderCount ?? 0 }}</div>
+                <div class="stat-bottom">
+                  <span class="stat-cta">查看订单 →</span>
+                  <span class="stat-hint">Feign 跨服务聚合</span>
+                </div>
               </div>
-              <div class="stat-number">{{ overview.unpaidOrderCount ?? 0 }}</div>
-              <div class="stat-bottom">
-                <span class="stat-hint">Feign 跨服务聚合</span>
-              </div>
-            </div>
-          </article>
+            </article>
+          </router-link>
 
-          <article class="glass-card stat-card">
-            <span class="glass-icon-box glass-icon-box--cyan stat-icon-left" aria-hidden="true">
-              <el-icon :size="20"><Box /></el-icon>
-            </span>
-            <div class="stat-content">
-              <div class="stat-top">
-                <span class="stat-name">待收货订单</span>
-                <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
-                  {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
-                </span>
+          <router-link to="/orders" class="stat-link-wrap">
+            <article class="glass-card stat-card is-interactive">
+              <span class="glass-icon-box glass-icon-box--cyan stat-icon-left" aria-hidden="true">
+                <el-icon :size="20"><Box /></el-icon>
+              </span>
+              <div class="stat-content">
+                <div class="stat-top">
+                  <span class="stat-name">待收货订单</span>
+                  <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
+                    {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
+                  </span>
+                </div>
+                <div class="stat-number">{{ overview.toReceiveOrderCount ?? 0 }}</div>
+                <div class="stat-bottom">
+                  <span class="stat-cta">查看订单 →</span>
+                  <span class="stat-hint">Feign 跨服务聚合</span>
+                </div>
               </div>
-              <div class="stat-number">{{ overview.toReceiveOrderCount ?? 0 }}</div>
-              <div class="stat-bottom">
-                <span class="stat-hint">Feign 跨服务聚合</span>
-              </div>
-            </div>
-          </article>
+            </article>
+          </router-link>
 
-          <article class="glass-card stat-card">
-            <span class="glass-icon-box glass-icon-box--emerald stat-icon-left" aria-hidden="true">
-              <el-icon :size="20"><Document /></el-icon>
-            </span>
-            <div class="stat-content">
-              <div class="stat-top">
-                <span class="stat-name">累计订单</span>
-                <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
-                  {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
-                </span>
+          <router-link to="/orders" class="stat-link-wrap">
+            <article class="glass-card stat-card is-interactive">
+              <span class="glass-icon-box glass-icon-box--emerald stat-icon-left" aria-hidden="true">
+                <el-icon :size="20"><Document /></el-icon>
+              </span>
+              <div class="stat-content">
+                <div class="stat-top">
+                  <span class="stat-name">累计订单</span>
+                  <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
+                    {{ overview.degraded ? '订单 · 降级' : '订单服务' }}
+                  </span>
+                </div>
+                <div class="stat-number">{{ overview.totalOrderCount ?? 0 }}</div>
+                <div class="stat-bottom">
+                  <span class="stat-cta">查看订单 →</span>
+                  <span class="stat-hint">历史交易汇总</span>
+                </div>
               </div>
-              <div class="stat-number">{{ overview.totalOrderCount ?? 0 }}</div>
-              <div class="stat-bottom">
-                <span class="stat-hint">历史交易汇总</span>
-              </div>
-            </div>
-          </article>
+            </article>
+          </router-link>
 
-          <article class="glass-card stat-card">
-            <span class="glass-icon-box glass-icon-box--neutral stat-icon-left" aria-hidden="true">
-              <el-icon :size="20"><Ticket /></el-icon>
-            </span>
-            <div class="stat-content">
-              <div class="stat-top">
-                <span class="stat-name">可用优惠券</span>
-                <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
-                  {{ overview.degraded ? '营销 · 降级' : '营销服务' }}
-                </span>
+          <router-link to="/coupons" class="stat-link-wrap">
+            <article class="glass-card stat-card is-interactive">
+              <span class="glass-icon-box glass-icon-box--neutral stat-icon-left" aria-hidden="true">
+                <el-icon :size="20"><Ticket /></el-icon>
+              </span>
+              <div class="stat-content">
+                <div class="stat-top">
+                  <span class="stat-name">可用优惠券</span>
+                  <span class="source-pill" :class="{ 'is-degraded': overview.degraded }">
+                    {{ overview.degraded ? '营销 · 降级' : '营销服务' }}
+                  </span>
+                </div>
+                <div class="stat-number">{{ overview.availableCouponCount ?? 0 }}</div>
+                <div class="stat-bottom">
+                  <span class="stat-cta">去领券 / 查看 →</span>
+                  <span class="stat-hint">营销活动资产</span>
+                </div>
               </div>
-              <div class="stat-number">{{ overview.availableCouponCount ?? 0 }}</div>
-              <div class="stat-bottom">
-                <span class="stat-hint">营销活动资产</span>
-              </div>
-            </div>
-          </article>
+            </article>
+          </router-link>
         </div>
       </section>
     </template>
