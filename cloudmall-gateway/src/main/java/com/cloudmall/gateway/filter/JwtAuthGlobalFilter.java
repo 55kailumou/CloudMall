@@ -46,7 +46,9 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
     private static final List<String> DOC_WHITELIST = List.of(
             "/doc.html",
             "/webjars/**",
+            "/v3/api-docs",
             "/v3/api-docs/**",
+            "/*/v3/api-docs",
             "/*/v3/api-docs/**",
             "/swagger-resources/**",
             "/favicon.ico"

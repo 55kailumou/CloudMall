@@ -1,0 +1,15 @@
+FROM eclipse-temurin:17-jre-alpine
+
+ARG SERVICE_NAME
+
+ENV TZ=Asia/Shanghai
+
+RUN apk add --no-cache tzdata \
+    && cp /usr/share/zoneinfo/${TZ} /etc/localtime \
+    && echo "${TZ}" > /etc/timezone
+
+WORKDIR /app
+
+COPY ${SERVICE_NAME}/target/${SERVICE_NAME}-*.jar /app/app.jar
+
+ENTRYPOINT ["java", "-Xms128m", "-Xmx384m", "-Djava.security.egd=file:/dev/./urandom", "-jar", "/app/app.jar"]

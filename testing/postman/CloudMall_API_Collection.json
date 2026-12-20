@@ -1,0 +1,1911 @@
+{
+  "info": {
+    "_postman_id": "f4c9a2e1-6b3d-4c88-9a7e-2f0d5b8e1c42",
+    "name": "CloudMall 云购微服务 API 接口测试集",
+    "description": "CloudMall 云购微服务电商平台接口回归测试集合（Postman Collection v2.1.0）。\n建议配合 CloudMall_Local.postman_environment.json 按 01 -> 05 文件夹顺序执行 Collection Runner。\n\n重要说明（与网关及全局异常处理器实际行为一致）：\n- 网关层（JwtAuthGlobalFilter）拦截返回真实 HTTP 401（未登录/无效Token）与 HTTP 403（越权访问 /admin/ 或外部访问包含 /internal/ 的内部接口）。\n- 微服务层（GlobalExceptionHandler）捕获 BusinessException 与参数校验异常时返回 HTTP 200 + 统一 JSON Result.code 业务码（例如 1002 账号密码错误、2001 商品不存在、400 参数错误）。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01-认证与个人中心",
+      "description": "覆盖买家动态注册、种子买家/管理员登录并保存 Token，以及个人资料与跨服务概览接口。",
+      "item": [
+        {
+          "name": "01-注册新买家账号",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('注册成功返回业务码 200 与用户 ID', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "    pm.expect(json.data.id).to.be.a('number');",
+                  "    pm.expect(json.data.role).to.eql('USER');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"qa_{{$timestamp}}\",\n  \"password\": \"123456\",\n  \"nickname\": \"接口测试买家\",\n  \"phone\": \"13900139000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "使用 Postman 动态时间戳 {{$timestamp}} 构造唯一用户名，避免重复执行冲突。"
+          }
+        },
+        {
+          "name": "02-买家登录-alice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('登录成功并保存 userToken', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "    pm.expect(json.data.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.user.username).to.eql('alice');",
+                  "    pm.expect(json.data.user.role).to.eql('USER');",
+                  "    pm.environment.set('userToken', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03-管理员登录-admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('管理员登录成功并保存 adminToken', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "    pm.expect(json.data.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.user.username).to.eql('admin');",
+                  "    pm.expect(json.data.user.role).to.eql('ADMIN');",
+                  "    pm.environment.set('adminToken', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04-查询个人资料",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('返回当前登录买家资料', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "    pm.expect(json.data.username).to.eql('alice');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "05-查询个人中心跨服务概览",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('个人中心跨服务概览返回业务码 200', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/profile/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "profile",
+                "overview"
+              ]
+            },
+            "description": "聚合 cloudmall-order 与 cloudmall-operation 的订单及优惠券概览信息。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02-地址簿与客服工单",
+      "description": "覆盖地址簿 CRUD（含清理测试数据）与客服工单完整状态机流转（待处理 -> 处理中 -> 已解决 -> 已关闭）。",
+      "item": [
+        {
+          "name": "01-新增收货地址",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('新增地址成功并保存 addressId', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "    pm.expect(json.data.id).to.be.a('number');",
+                  "    pm.environment.set('addressId', String(json.data.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiverName\": \"接口测试收货人\",\n  \"receiverPhone\": \"13800138099\",\n  \"provinceCityArea\": \"重庆市涪陵区\",\n  \"detailAddress\": \"聚贤大道16号测试楼101室\",\n  \"isDefault\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "addresses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "02-查询收货地址列表",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "const currentTestId = pm.environment.get('addressId');",
+                  "pm.test('地址列表返回数组并包含测试地址', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('array').and.not.empty;",
+                  "    if (currentTestId) {",
+                  "        const ids = json.data.map(function (a) { return String(a.id); });",
+                  "        pm.expect(ids).to.include(String(currentTestId));",
+                  "    }",
+                  "    const retained = json.data.find(function (a) { return String(a.id) !== String(currentTestId); });",
+                  "    if (retained) {",
+                  "        pm.collectionVariables.set('previewAddressId', String(retained.id));",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "addresses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03-编辑收货地址",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('编辑地址返回更新后的收货人姓名', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.receiverName).to.eql('接口测试收货人-已更新');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiverName\": \"接口测试收货人-已更新\",\n  \"receiverPhone\": \"13800138099\",\n  \"provinceCityArea\": \"重庆市涪陵区\",\n  \"detailAddress\": \"聚贤大道16号测试楼202室\",\n  \"isDefault\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/addresses/{{addressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "addresses",
+                "{{addressId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04-设为默认收货地址",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('设置默认地址返回业务码 200', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/addresses/{{addressId}}/default",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "addresses",
+                "{{addressId}}",
+                "default"
+              ]
+            }
+          }
+        },
+        {
+          "name": "05-提交客服工单",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('提交工单成功且初始状态为 0(待处理)', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "    pm.expect(json.data.id).to.be.a('number');",
+                  "    pm.expect(json.data.status).to.eql(0);",
+                  "    pm.environment.set('ticketId', String(json.data.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"咨询\",\n  \"title\": \"Postman联调工单-{{$timestamp}}\",\n  \"content\": \"咨询机械键盘现货发货时效与质保政策。\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "tickets"
+              ]
+            },
+            "description": "工单类型仅支持：咨询、退换货、投诉。"
+          }
+        },
+        {
+          "name": "06-分页查询我的工单",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('我的工单分页返回 records 数组', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "    pm.expect(json.data.records).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/tickets?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "07-查看工单详情",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('工单详情 ID 匹配', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(String(json.data.id)).to.eql(String(pm.environment.get('ticketId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "08-管理员受理工单",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('工单状态流转为 1(处理中)', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.status).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/admin/tickets/{{ticketId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "admin",
+                "tickets",
+                "{{ticketId}}",
+                "accept"
+              ]
+            }
+          }
+        },
+        {
+          "name": "09-管理员回复解决工单",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('工单状态流转为 2(已解决) 且含回复内容', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.status).to.eql(2);",
+                  "    pm.expect(json.data.replyContent).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"replyContent\": \"您好，机械键盘现货24小时内发出，享一年质保服务。\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/admin/tickets/{{ticketId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "admin",
+                "tickets",
+                "{{ticketId}}",
+                "resolve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10-买家确认关闭工单",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('工单状态流转为 3(已关闭)', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.status).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/tickets/{{ticketId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "tickets",
+                "{{ticketId}}",
+                "close"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11-清理测试收货地址",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('清理临时测试地址成功', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/addresses/{{addressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "addresses",
+                "{{addressId}}"
+              ]
+            },
+            "description": "清理本分组第 01 步创建的临时收货地址，保留种子地址用于后续交易预览。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03-商品目录与双实例探活",
+      "description": "验证网关公开 GET 放行路由、商品多条件检索（销量排序、关键词与价格区间）及双实例探活响应。",
+      "item": [
+        {
+          "name": "01-商品服务双实例探活-ping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('返回服务名 cloudmall-product 与实例端口', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.service).to.eql('cloudmall-product');",
+                  "    pm.expect(['8082', '8092']).to.include(String(json.data.port));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "ping"
+              ]
+            },
+            "description": "开启双实例（8082 / 8092）时连续调用会轮询返回不同 port。"
+          }
+        },
+        {
+          "name": "02-查询启用商品分类",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('返回非空启用分类数组', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03-分页搜索商品-按销量排序",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('商品列表按销量降序返回', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.records).to.be.an('array').and.not.empty;",
+                  "    if (json.data.records.length >= 2) {",
+                  "        pm.expect(json.data.records[0].sales).to.be.at.least(json.data.records[1].sales);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/products?pageNum=1&pageSize=12&sort=sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "12"
+                },
+                {
+                  "key": "sort",
+                  "value": "sales"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "04-搜索商品-价格区间与关键词过滤",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('关键词与价格区间过滤结果正确', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.records).to.be.an('array').and.not.empty;",
+                  "    json.data.records.forEach(function (item) {",
+                  "        pm.expect(Number(item.price)).to.be.within(100, 500);",
+                  "        pm.expect(item.name).to.include('键盘');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/products?pageNum=1&pageSize=12&keyword=键盘&minPrice=100&maxPrice=500&sort=price_asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "12"
+                },
+                {
+                  "key": "keyword",
+                  "value": "键盘"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "100"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "500"
+                },
+                {
+                  "key": "sort",
+                  "value": "price_asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "05-查询商品详情",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('商品详情字段完整且 ID 匹配', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(String(json.data.id)).to.eql(String(pm.environment.get('productId')));",
+                  "    pm.expect(json.data.name).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.price).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04-管理端与交易联调",
+      "description": "覆盖后台管理查询、购物车、优惠券领取（兼容已领取状态）、订单预览与列表及经营数据看板。",
+      "item": [
+        {
+          "name": "01-后台分页查询用户",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('管理员成功查询用户分页列表', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.records).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/admin/users?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "02-后台查询全部商品分类",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('管理员成功查询全部分类', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03-后台分页查询商品",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('管理员成功查询商品分页（含 Feign 昵称回填字段）', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.records).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/admin/products?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "admin",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "04-后台分页查询客服工单",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('管理员成功查询全部工单', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.records).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/admin/tickets?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "admin",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "05-加入购物车",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('加入购物车成功并保存 cartItemId', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "    if (json.data.id !== undefined && json.data.id !== null) {",
+                  "        pm.environment.set('cartItemId', String(json.data.id));",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"quantity\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/order/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order",
+                "cart"
+              ]
+            }
+          }
+        },
+        {
+          "name": "06-查询购物车列表",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('购物车返回非空列表', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('array').and.not.empty;",
+                  "    if (!pm.environment.get('cartItemId') && json.data[0].id !== undefined) {",
+                  "        pm.environment.set('cartItemId', String(json.data[0].id));",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/order/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order",
+                "cart"
+              ]
+            }
+          }
+        },
+        {
+          "name": "07-查询可领取优惠券",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('查询可领优惠券并保存 couponId', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "    if (json.data.length > 0) {",
+                  "        const target = json.data.find(function (c) { return c.received === false; }) || json.data[0];",
+                  "        pm.environment.set('couponId', String(target.id));",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/operation/coupons/available",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "operation",
+                "coupons",
+                "available"
+              ]
+            }
+          }
+        },
+        {
+          "name": "08-领取优惠券",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('领券成功或兼容已领取幂等提示', function () {",
+                  "    if (json.code === 200) {",
+                  "        pm.expect(json.data).to.be.an('object');",
+                  "    } else {",
+                  "        pm.expect([400, 4001]).to.include(json.code);",
+                  "        pm.expect(json.message).to.match(/已领取|重复|领完|不可用/);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/operation/coupons/{{couponId}}/receive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "operation",
+                "coupons",
+                "{{couponId}}",
+                "receive"
+              ]
+            },
+            "description": "种子账号 alice 已预置领取优惠券记录，首次未领返回 code=200，重复领取时服务端返回 code=400（您已领取过该优惠券，请勿重复领取）。"
+          }
+        },
+        {
+          "name": "09-订单结算预览",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const fallbackAddr = pm.collectionVariables.get('previewAddressId') || '1';",
+                  "pm.variables.set('previewAddressId', fallbackAddr);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('结算预览返回业务码 200', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/order/orders/preview?addressId={{previewAddressId}}&cartItemIds={{cartItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order",
+                "orders",
+                "preview"
+              ],
+              "query": [
+                {
+                  "key": "addressId",
+                  "value": "{{previewAddressId}}"
+                },
+                {
+                  "key": "cartItemIds",
+                  "value": "{{cartItemId}}"
+                }
+              ]
+            },
+            "description": "使用 alice 保留的种子默认地址（默认 1，或由 02 分组自动提取）与当前 cartItemId 发起跨服务结算预览。"
+          }
+        },
+        {
+          "name": "10-查询我的订单分页",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('我的订单分页返回 records 数组', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data.records).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/order/orders?pageNum=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "order",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11-后台经营看板聚合数据",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('后台看板聚合数据返回业务码 200', function () {",
+                  "    pm.expect(json.code).to.eql(200);",
+                  "    pm.expect(json.data).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/operation/admin/stats/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "operation",
+                "admin",
+                "stats",
+                "dashboard"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05-异常与越权安全测试",
+      "description": "验证认证拦截（401）、管理员权限与内部 Feign 接口隔离（403）、错误密码业务码（1002）、不存在商品业务码（2001）与参数校验错误码（400）。",
+      "item": [
+        {
+          "name": "01-错误密码登录-业务错误1002",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200（GlobalExceptionHandler 封装业务异常）', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('返回 ErrorCode.INVALID_CREDENTIALS (1002)', function () {",
+                  "    pm.expect(json.code).to.eql(1002);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong_password_123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "02-未登录访问个人中心-401拦截",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('网关返回 HTTP 401 未登录', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('响应体业务码为 401', function () {",
+                  "    pm.expect(json.code).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03-买家越权访问管理员接口-403拦截",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('网关拦截普通买家访问 /admin/ 返回 HTTP 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('响应体业务码为 403', function () {",
+                  "    pm.expect(json.code).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04-外部直调内部接口路径-403隔离",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('网关拦截 /internal/product/batch 返回 HTTP 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('响应体业务码为 403', function () {",
+                  "    pm.expect(json.code).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[1]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/internal/product/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "product",
+                "batch"
+              ]
+            },
+            "description": "JwtAuthGlobalFilter 第 1 步判定 path.contains('/internal/') 直接返回 HTTP 403。"
+          }
+        },
+        {
+          "name": "05-外部经服务前缀访问内部接口-403隔离",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('网关拦截 /api/product/internal/product/batch 返回 HTTP 403', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('响应体业务码为 403', function () {",
+                  "    pm.expect(json.code).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[1]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/product/internal/product/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "internal",
+                "product",
+                "batch"
+              ]
+            },
+            "description": "防止通过 /api/product/ 路由前缀绕过网关访问 /internal/ 接口。"
+          }
+        },
+        {
+          "name": "06-查询不存在的商品-业务错误2001",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200（GlobalExceptionHandler 封装 BusinessException）', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('返回 ErrorCode.PRODUCT_NOT_FOUND (2001)', function () {",
+                  "    pm.expect(json.code).to.eql(2001);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/product/products/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product",
+                "products",
+                "999999"
+              ]
+            },
+            "description": "商品微服务抛出 BusinessException(ErrorCode.PRODUCT_NOT_FOUND)，由全局异常处理器封装为 HTTP 200 + code=2001（商品不存在）。"
+          }
+        },
+        {
+          "name": "07-非法注册参数校验-业务错误400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 状态码为 200（GlobalExceptionHandler 封装参数校验异常）', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('返回 ErrorCode.BAD_REQUEST (400)', function () {",
+                  "    pm.expect(json.code).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"a\",\n  \"password\": \"12\",\n  \"nickname\": \"\",\n  \"phone\": \"bad_phone\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "触发 @Size / @NotBlank / @Pattern 校验失败，由 GlobalExceptionHandler 返回 HTTP 200 + code=400。"
+          }
+        }
+      ]
+    }
+  ]
+}

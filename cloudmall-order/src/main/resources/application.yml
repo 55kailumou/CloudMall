@@ -13,8 +13,26 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_ADDR:localhost:8848}
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 3000
+            read-timeout: 5000
   quartz:
     job-store-type: memory
+    properties:
+      org:
+        quartz:
+          threadPool:
+            threadCount: 5
+          scheduler:
+            instanceName: cloudmall-order-scheduler
+
+# 订单业务配置
+order:
+  # 待支付订单超时时间（分钟），超时由 Quartz 任务自动关单
+  pay-timeout-minutes: 15
 
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml

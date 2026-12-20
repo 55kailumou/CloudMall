@@ -1,0 +1,152 @@
+x-java-env: &java-env
+  MYSQL_HOST: cloudmall-mysql
+  MYSQL_PORT: "3306"
+  MYSQL_USER: root
+  MYSQL_PASSWORD: root
+  NACOS_ADDR: cloudmall-nacos:8848
+  TZ: Asia/Shanghai
+
+services:
+  cloudmall-gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: cloudmall-gateway
+    container_name: cloudmall-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      NACOS_ADDR: cloudmall-nacos:8848
+      TZ: Asia/Shanghai
+    depends_on:
+      cloudmall-nacos:
+        condition: service_started
+    networks:
+      - cloudmall-net
+
+  cloudmall-user:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: cloudmall-user
+    container_name: cloudmall-user
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8081"
+    depends_on:
+      cloudmall-mysql:
+        condition: service_healthy
+      cloudmall-nacos:
+        condition: service_started
+    networks:
+      - cloudmall-net
+
+  cloudmall-product:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: cloudmall-product
+    container_name: cloudmall-product
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8082"
+    depends_on:
+      cloudmall-mysql:
+        condition: service_healthy
+      cloudmall-nacos:
+        condition: service_started
+    networks:
+      - cloudmall-net
+
+  cloudmall-product-2:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: cloudmall-product
+    container_name: cloudmall-product-2
+    restart: unless-stopped
+    profiles:
+      - lb
+    ports:
+      - "8092:8092"
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8092"
+    depends_on:
+      cloudmall-mysql:
+        condition: service_healthy
+      cloudmall-nacos:
+        condition: service_started
+    networks:
+      - cloudmall-net
+
+  cloudmall-order:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: cloudmall-order
+    container_name: cloudmall-order
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8083"
+    depends_on:
+      cloudmall-mysql:
+        condition: service_healthy
+      cloudmall-nacos:
+        condition: service_started
+    networks:
+      - cloudmall-net
+
+  cloudmall-operation:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE_NAME: cloudmall-operation
+    container_name: cloudmall-operation
+    restart: unless-stopped
+    ports:
+      - "8084:8084"
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8084"
+    depends_on:
+      cloudmall-mysql:
+        condition: service_healthy
+      cloudmall-nacos:
+        condition: service_started
+    networks:
+      - cloudmall-net
+
+  cloudmall-web:
+    build:
+      context: ../cloudmall-web
+      dockerfile: Dockerfile
+    container_name: cloudmall-web
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    depends_on:
+      cloudmall-gateway:
+        condition: service_started
+    networks:
+      - cloudmall-net
+
+networks:
+  cloudmall-net:
+    driver: bridge
